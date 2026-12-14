@@ -1,0 +1,153 @@
+/* الخط والخلفية العامة */
+body,
+input,
+select,
+textarea,
+button,
+#header {
+    font-family: 'Cairo', sans-serif !important;
+}
+
+body {
+    background: #F5F8F7 !important;
+    color: #334155;
+}
+
+/* الشريط العلوي */
+#header {
+    background: #176B67 !important;
+    color: #FFFFFF !important;
+    padding: 15px 25px !important;
+}
+
+#site-name a {
+    color: #FFFFFF !important;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+#user-tools {
+    color: #FFFFFF !important;
+}
+
+#user-tools a {
+    color: #DCEFEB !important;
+}
+
+/* شريط التنقل */
+div.breadcrumbs {
+    background: #125652 !important;
+    color: #FFFFFF !important;
+    padding: 12px 25px !important;
+}
+
+div.breadcrumbs a {
+    color: #FFFFFF !important;
+}
+
+/* العناوين */
+h1, h2, h3 {
+    color: #176B67 !important;
+    font-weight: 700 !important;
+}
+
+/* البطاقات والأقسام */
+.module,
+.inline-group {
+    border: 1px solid #E2EAE8 !important;
+    border-radius: 10px !important;
+    overflow: hidden;
+    background: #FFFFFF !important;
+}
+
+.module caption,
+.module h2,
+.inline-group h2 {
+    background: #DCEFEB !important;
+    color: #176B67 !important;
+    font-weight: 700 !important;
+    padding: 12px !important;
+}
+
+/* الروابط */
+a {
+    color: #176B67;
+}
+
+a:hover {
+    color: #125652;
+}
+
+/* الأزرار */
+.button,
+input[type="submit"],
+input.default,
+.submit-row input,
+.object-tools a {
+    background: #176B67 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    border-radius: 7px !important;
+    padding: 8px 15px !important;
+    font-family: 'Cairo', sans-serif !important;
+    font-weight: 600 !important;
+}
+
+.button:hover,
+input[type="submit"]:hover,
+input.default:hover,
+.submit-row input:hover,
+.object-tools a:hover {
+    background: #125652 !important;
+}
+
+/* حقول الإدخال */
+input,
+select,
+textarea {
+    border: 1px solid #E2EAE8 !important;
+    border-radius: 6px !important;
+    padding: 8px !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: #176B67 !important;
+    outline: none;
+}
+
+/* الجداول */
+#changelist table {
+    background: #FFFFFF;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#changelist table thead th {
+    background: #DCEFEB !important;
+    color: #176B67 !important;
+    font-weight: 700;
+}
+
+#changelist table tbody tr:hover {
+    background: #F5F8F7 !important;
+}
+
+/* قائمة الفلاتر */
+#changelist-filter h2 {
+    background: #176B67 !important;
+    color: #FFFFFF !important;
+}
+
+#changelist-filter {
+    background: #FFFFFF;
+    border: 1px solid #E2EAE8;
+    border-radius: 8px;
+}
+
+/* رسائل النظام */
+.messagelist li {
+    border-radius: 7px;
+    font-family: 'Cairo', sans-serif;
+}

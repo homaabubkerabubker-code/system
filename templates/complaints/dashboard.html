@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+
+{% block title %}
+لوحة تحكم الإدارة
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* ترويسة الصفحة */
+.page-header {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 26px 28px;
+    margin-bottom: 30px;
+    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
+}
+
+.dashboard-title {
+    color: var(--text-dark);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.dashboard-subtitle {
+    color: var(--text-muted);
+    font-size: 15px;
+    margin-bottom: 0;
+}
+
+/* بطاقات الإحصائيات */
+.stat-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px 22px;
+    height: 100%;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(46, 91, 74, 0.09);
+}
+
+.stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+/* أيقونة الإحصائية */
+.stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.icon-total {
+    background: var(--primary-light);
+    color: var(--primary-hover);
+}
+
+.icon-pending {
+    background: var(--warning-light);
+    color: var(--warning);
+}
+
+.icon-resolved {
+    background: var(--success-light);
+    color: var(--success);
+}
+
+/* الرقم */
+.stat-number {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 4px 0 2px;
+}
+
+/* عنوان البطاقة */
+.stat-label {
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.total-number {
+    color: var(--primary-hover);
+}
+
+.pending-number {
+    color: var(--warning);
+}
+
+.resolved-number {
+    color: var(--success);
+}
+
+/* شريط التقدم الزخرفي */
+.stat-bar {
+    height: 6px;
+    background: #EDF3F0;
+    border-radius: 30px;
+    margin-top: 16px;
+    overflow: hidden;
+}
+
+.stat-bar span {
+    display: block;
+    height: 100%;
+    border-radius: 30px;
+}
+
+.bar-total {
+    background: var(--primary);
+}
+
+.bar-pending {
+    background: var(--warning);
+}
+
+.bar-resolved {
+    background: var(--success);
+}
+
+/* الحقوق */
+.copy-icon {
+    font-size: 1.15rem;
+    color: var(--primary);
+}
+
+/* بطاقات الأقسام */
+.section-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px;
+    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
+}
+
+.section-title {
+    color: var(--text-dark);
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+/* بطاقة القسم */
+.category-chip {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-light);
+    border-radius: 16px;
+    padding: 18px 22px;
+    text-align: center;
+    min-width: 190px;
+    flex: 1 1 190px;
+    max-width: 240px;
+    transition: all 0.25s ease;
+}
+
+.category-chip:hover {
+    background: var(--white);
+    border-color: #CDE7DA;
+    box-shadow: 0 10px 24px rgba(46, 91, 74, 0.08);
+}
+
+.category-chip h6 {
+    color: var(--text-dark);
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.category-count {
+    color: var(--primary-hover);
+    font-weight: 800;
+    font-size: 1.6rem;
+    margin-bottom: 0;
+}
+
+.category-count small {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+/* عنوان القسم مع شارة */
+.count-pill {
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    border-radius: 30px;
+    padding: 7px 16px;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+/* الجدول */
+.table-custom thead th {
+    background: var(--primary-soft);
+    color: var(--primary-hover);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 10px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.table-custom tbody td {
+    padding: 13px 10px;
+    vertical-align: middle;
+    color: var(--text-dark);
+    border-bottom: 1px solid #F0F5F2;
+}
+
+.table-custom tbody tr:hover {
+    background: var(--primary-soft);
+}
+
+</style>
+
+
+<!-- ترويسة لوحة التحكم -->
+
+<div class="page-header">
+
+    <div class="row align-items-center g-3">
+
+        <div class="col-md-7">
+
+            <h2 class="dashboard-title">
+                لوحة تحكم الإدارة
+            </h2>
+
+            <p class="dashboard-subtitle">
+                مرحباً بك في لوحة الإدارة، يمكنك متابعة الشكاوى
+                ومراجعة الإحصائيات وإدارة عمليات النظام.
+            </p>
+
+        </div>
+
+        <div class="col-md-5">
+
+            <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+
+                <a href="/admin/complaints/complaint/"
+                   class="btn btn-custom">
+                    إدارة الشكاوى
+                </a>
+
+                <a href="{% url 'export_excel' %}"
+                   class="btn btn-outline-custom">
+                    تصدير إلى Excel
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- بطاقات الإحصائيات -->
+
+<div class="row g-4 mb-4">
+
+    <!-- إجمالي الشكاوى -->
+
+    <div class="col-md-4">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span class="stat-label">إجمالي الشكاوى</span>
+                <span class="stat-icon icon-total">📋</span>
+            </div>
+
+            <div class="stat-number total-number">
+                {{ total }}
+            </div>
+
+            <small class="text-muted">
+                جميع الشكاوى المسجلة في النظام
+            </small>
+
+            <div class="stat-bar">
+                <span class="bar-total" style="width: 100%;"></span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- الشكاوى قيد الانتظار -->
+
+    <div class="col-md-4">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span class="stat-label">قيد الانتظار</span>
+                <span class="stat-icon icon-pending">⏳</span>
+            </div>
+
+            <div class="stat-number pending-number">
+                {{ pending }}
+            </div>
+
+            <small class="text-muted">
+                الشكاوى التي تنتظر المعالجة
+            </small>
+
+            <div class="stat-bar">
+                <span class="bar-pending"
+                      style="width: {% if total %}{% widthratio pending total 100 %}{% else %}0{% endif %}%;"></span>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- الشكاوى التي تم حلها -->
+
+    <div class="col-md-4">
+
+        <div class="stat-card">
+
+            <div class="stat-top">
+                <span class="stat-label">تم الحل</span>
+                <span class="stat-icon icon-resolved">✓</span>
+            </div>
+
+            <div class="stat-number resolved-number">
+                {{ resolved }}
+            </div>
+
+            <small class="text-muted">
+                الشكاوى التي تمت معالجتها
+            </small>
+
+            <div class="stat-bar">
+                <span class="bar-resolved"
+                      style="width: {% if total %}{% widthratio resolved total 100 %}{% else %}0{% endif %}%;"></span>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- قسم: أين تتركز الشكاوى؟ -->
+
+<div class="section-card mb-4">
+
+    <h5 class="section-title">
+        📊 أكثر الأقسام التي تتركز فيها الشكاوى
+    </h5>
+
+    <div class="d-flex flex-wrap gap-3">
+
+        {% for cat in top_categories %}
+
+            <div class="category-chip">
+
+                <h6>{{ cat.category }}</h6>
+
+                <p class="category-count">
+                    {{ cat.total }}
+                    <small>شكوى</small>
+                </p>
+
+            </div>
+
+        {% empty %}
+
+            <p class="text-muted mb-0">لا توجد بيانات كافية لعرض الأقسام.</p>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+<!-- قسم عرض نتائج الاستبيان -->
+
+<div class="section-card">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+
+        <h5 class="section-title mb-0">
+            آخر تقييمات الموظفين (الاستبيان)
+        </h5>
+
+        <span class="count-pill">
+            إجمالي التقييمات: {{ total_surveys }}
+        </span>
+
+    </div>
+
+    {% if surveys %}
+
+    <div class="table-responsive rounded-4 border overflow-hidden">
+
+        <table class="table table-custom text-center align-middle mb-0">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>سهولة الإجراءات</th>
+                    <th>وقت المعالجة</th>
+                    <th>الاحترام</th>
+                    <th>سرعة النظام</th>
+                    <th>الرضا العام</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for s in surveys %}
+                <tr>
+                    <td class="fw-bold text-muted">{{ s.id }}</td>
+                    <td>{{ s.get_q1_procedural_display }}</td>
+                    <td>{{ s.get_q2_procedural_display }}</td>
+                    <td>{{ s.get_q3_interactional_display }}</td>
+                    <td>{{ s.get_q4_system_display }}</td>
+                    <td>
+                        <span class="soft-badge badge-status-resolved">
+                            {{ s.get_q5_satisfaction_display }}
+                        </span>
+                    </td>
+                    <td class="text-muted small">{{ s.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-light text-center mb-0 border rounded-4">
+        لا توجد تقييمات مسجلة حتى الآن.
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

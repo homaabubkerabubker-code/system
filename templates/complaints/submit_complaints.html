@@ -1,0 +1,299 @@
+{% extends 'base.html' %}
+
+{% block title %}
+تقديم شكوى جديدة | نظام إدارة الشكاوى الذكي
+{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* الحاوية الرئيسية */
+.submit-container {
+    max-width: 820px;
+    margin: 10px auto;
+}
+
+/* البطاقة الرئيسية */
+.submit-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(46, 91, 74, 0.06);
+}
+
+/* رأس البطاقة */
+.submit-header {
+    background: linear-gradient(135deg, #EAF6EF 0%, #F4FAF6 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 30px;
+}
+
+.submit-header h3 {
+    color: var(--text-dark);
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.submit-header p {
+    color: var(--text-muted);
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+/* محتوى البطاقة */
+.submit-body {
+    padding: 30px;
+}
+
+/* العناوين */
+.form-label {
+    color: var(--text-dark);
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+/* حقول الإدخال */
+.form-control {
+    background-color: #F8FBF9;
+    border: 1px solid #DCEBE3;
+    border-radius: 12px;
+    padding: 12px 15px;
+    color: var(--text-dark);
+    font-family: 'Cairo', sans-serif;
+}
+
+.form-control:focus {
+    background-color: #FFFFFF;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(91, 174, 136, 0.14);
+}
+
+/* مربع تفاصيل الشكوى */
+textarea.form-control {
+    resize: vertical;
+    min-height: 150px;
+    line-height: 1.9;
+}
+
+/* قسم الخصوصية */
+.privacy-box {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-light);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 25px 0;
+}
+
+.privacy-title {
+    color: var(--primary-hover);
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.privacy-description {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-bottom: 0;
+    line-height: 1.8;
+}
+
+/* مربع الاختيار */
+.form-check {
+    background: #F8FBF9;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 38px 15px 15px;
+}
+
+.form-check-input {
+    float: right;
+    margin-right: -23px;
+    margin-left: 0;
+}
+
+.form-check-input:checked {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+
+.form-check-input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(91, 174, 136, 0.14);
+}
+
+.form-check-label {
+    color: var(--text-dark);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+/* زر الإرسال */
+.btn-submit {
+    background: var(--primary);
+    color: #FFFFFF;
+    border: 1px solid var(--primary);
+    border-radius: 30px;
+    padding: 14px 25px;
+    font-family: 'Cairo', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    transition: all 0.25s ease;
+}
+
+.btn-submit:hover {
+    background: var(--primary-hover);
+    color: #FFFFFF;
+    border-color: var(--primary-hover);
+    box-shadow: 0 10px 22px rgba(91, 174, 136, 0.3);
+}
+
+/* الهواتف */
+@media (max-width: 576px) {
+
+    .submit-header {
+        padding: 20px;
+    }
+
+    .submit-body {
+        padding: 20px;
+    }
+
+    .submit-header h3 {
+        font-size: 20px;
+    }
+
+}
+
+</style>
+
+
+<!-- حاوية تقديم الشكوى -->
+
+<div class="submit-container">
+
+    <div class="submit-card">
+
+        <!-- عنوان الصفحة -->
+
+        <div class="submit-header">
+
+            <h3>
+                تقديم شكوى جديدة
+            </h3>
+
+            <p>
+                يرجى تعبئة البيانات التالية لتسجيل شكواك ومتابعة معالجتها.
+            </p>
+
+        </div>
+
+
+        <!-- نموذج الشكوى -->
+
+        <div class="submit-body">
+
+            <form method="post">
+
+                {% csrf_token %}
+
+
+                <!-- عنوان الشكوى -->
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        عنوان الشكوى
+                    </label>
+
+                    <input
+                        type="text"
+                        name="title"
+                        class="form-control"
+                        placeholder="أدخل عنواناً مختصراً للشكوى"
+                        required
+                    >
+
+                </div>
+
+
+                <!-- تفاصيل الشكوى -->
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+                        تفاصيل الشكوى
+                    </label>
+                    <textarea
+                        name="content"
+                        class="form-control"
+                        rows="5"
+                        placeholder="اكتب تفاصيل الشكوى بوضوح..."
+                        required
+                    ></textarea>
+
+                    <small class="text-muted d-block mt-2">
+                        يرجى توضيح المشكلة والتفاصيل المتعلقة بها.
+                    </small>
+
+                </div>
+
+
+                <!-- تنبيه الخصوصية -->
+
+                <div class="privacy-box">
+
+                    <div class="privacy-title">
+                        🔒 خصوصية الشكوى
+                    </div>
+
+                    <p class="privacy-description">
+                        يهدف النظام إلى المحافظة على سرية الشكاوى
+                        والتعامل معها وفق إجراءات الإدارة المعتمدة.
+                    </p>
+
+                </div>
+
+
+                <!-- تقديم الشكوى بشكل مجهول -->
+
+                <div class="form-check mb-4">
+
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        name="is_anonymous"
+                        id="is_anonymous"
+                    >
+
+                    <label
+                        class="form-check-label"
+                        for="is_anonymous"
+                    >
+                        تقديم الشكوى بشكل مجهول (لن يتم تسجيل اسمك)
+                    </label>
+
+                </div>
+
+
+                <!-- زر الإرسال -->
+
+                <button
+                    type="submit"
+                    class="btn btn-submit w-100"
+                >
+
+                    إرسال الشكوى
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

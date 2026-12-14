@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block title %}
+تمت العملية بنجاح | نظام إدارة الشكاوى الذكي
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* حاوية النجاح */
+.success-container {
+    min-height: 62vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px 15px;
+}
+
+/* بطاقة النجاح */
+.success-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px 38px;
+    max-width: 540px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 14px 38px rgba(46, 91, 74, 0.07);
+}
+
+/* دائرة النجاح */
+.success-icon {
+    width: 92px;
+    height: 92px;
+    background: var(--primary-light);
+    color: var(--primary-hover);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 46px;
+    font-weight: bold;
+    margin: 0 auto 24px;
+}
+
+/* العنوان */
+.success-title {
+    color: var(--text-dark);
+    font-weight: 800;
+    margin-bottom: 15px;
+    font-size: 1.6rem;
+}
+
+/* الوصف */
+.success-description {
+    color: var(--text-muted);
+    line-height: 2;
+    font-size: 15px;
+    margin-bottom: 24px;
+}
+
+/* رسالة التأكيد */
+.success-note {
+    background: var(--primary-soft);
+    border: 1px solid var(--primary-light);
+    border-radius: 14px;
+    padding: 14px;
+    color: var(--primary-hover);
+    font-size: 13px;
+    margin-bottom: 24px;
+}
+
+/* زر أساسي */
+.btn-success-custom {
+    display: inline-block;
+    width: 100%;
+    background: var(--primary);
+    color: #FFFFFF;
+    border: 1px solid var(--primary);
+    border-radius: 30px;
+    padding: 14px 20px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.btn-success-custom:hover {
+    background: var(--primary-hover);
+    color: #FFFFFF;
+    border-color: var(--primary-hover);
+    box-shadow: 0 10px 22px rgba(91, 174, 136, 0.3);
+}
+
+/* زر ثانوي */
+.btn-back {
+    display: inline-block;
+    margin-top: 16px;
+    color: var(--primary-hover);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.btn-back:hover {
+    color: var(--primary);
+}
+</style>
+
+
+<div class="success-container">
+    <div class="success-card">
+
+        <!-- التحقق من نوع العملية: هل هو استبيان أم شكوى؟ -->
+        {% if is_survey %}
+
+            <!-- ===== رسالة خاصة بالاستبيان ===== -->
+            <div class="success-icon">
+                🌟
+            </div>
+
+            <h2 class="success-title">
+                شكراً لتقييمك!
+            </h2>
+
+            <p class="success-description">
+                لقد تم استلام إجاباتك على الاستبيان بنجاح.
+                رأيك وملاحظاتك تمثل قيمة كبيرة لنا،
+                وتساعدنا في تطوير وتحسين جودة الخدمة.
+            </p>
+
+            <div class="success-note">
+                💡 مساهمتك تساهم في تعزيز العدالة التنظيمية وبيئة العمل.
+            </div>
+
+            <a href="{% url 'my_complaints' %}" class="btn-success-custom">
+                العودة إلى لوحة التحكم
+            </a>
+
+        {% else %}
+
+            <!-- ===== رسالة خاصة بالشكوى ===== -->
+            <div class="success-icon">
+                ✓
+            </div>
+
+            <h2 class="success-title">
+                تم استلام شكواك بنجاح
+            </h2>
+
+            <p class="success-description">
+                شكراً لك على استخدام نظام إدارة الشكاوى الذكي.
+                تم استلام شكواك بنجاح، وسيتم مراجعتها
+                والعمل على معالجتها في أقرب وقت.
+            </p>
+
+            <div class="success-note">
+                🔒 نحرص على التعامل مع الشكاوى
+                وفق إجراءات السرية والخصوصية المعتمدة.
+            </div>
+
+            <a href="{% url 'submit_complaint' %}" class="btn-success-custom">
+                تقديم شكوى أخرى
+            </a>
+
+            <a href="{% url 'my_complaints' %}" class="btn-back">
+                العودة إلى شكاوي السابقة
+            </a>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

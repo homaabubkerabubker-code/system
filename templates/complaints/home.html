@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>نظام إدارة الشكاوى</title>
+
+    <!-- Bootstrap RTL -->
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
+
+    <!-- خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Cairo', Tahoma, Arial, sans-serif;
+            background: #f3f6fa;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #155e75, #176b87);
+            color: #ffffff;
+            padding: 65px 15px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-weight: 700;
+        }
+
+        .main-container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 45px auto;
+            padding: 0 15px;
+            flex-grow: 1;
+        }
+
+        .service-card {
+            background: #ffffff;
+            border-radius: 15px;
+            padding: 30px 22px;
+            height: 100%;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, .06);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .1);
+        }
+
+        .service-icon {
+            font-size: 46px;
+            margin-bottom: 14px;
+            line-height: 1;
+        }
+
+        .service-card h4 {
+            color: #155e75;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .service-card p {
+            color: #6c757d;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            color: #155e75;
+            font-weight: 700;
+        }
+
+        footer {
+            background: #e9eef3;
+            padding: 20px 15px;
+            text-align: center;
+            color: #6c757d;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- رأس الصفحة -->
+<header class="hero">
+    <div class="container">
+        <h1>نظام إدارة شكاوى الموظفين والعملاء</h1>
+        <p class="mt-3 mb-0 fs-5">
+            نظام ذكي لاستقبال الشكاوى وتصنيفها ومتابعة معالجتها
+        </p>
+    </div>
+</header>
+
+<main class="main-container">
+
+    <div class="text-center mb-5">
+        <h2 class="section-title">مرحباً بك في النظام</h2>
+        <p class="text-muted mt-2">اختر الخدمة المناسبة للوصول إلى وظائف النظام</p>
+
+        {% if user.is_authenticated %}
+            <p class="mt-3 fw-semibold text-dark">
+                مرحباً بك، {{ user.get_full_name|default:user.username }}
+            </p>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn btn-outline-primary mt-2 px-4">
+                تسجيل الدخول
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4 justify-content-center">
+
+        {% if not user.is_authenticated %}
+
+            <!-- دخول الموظف -->
+            <div class="col-md-6 col-lg-5">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">👤</div>
+                        <h4>بوابة الموظف</h4>
+                        <p>
+                            تقديم الشكاوى ومتابعة الشكاوى السابقة وتقييم النظام.
+                        </p>
+                    </div>
+                    <a href="{% url 'login' %}?role=employee" class="btn btn-primary w-100">
+                        دخول الموظف
+                    </a>
+                </div>
+            </div>
+
+            <!-- دخول المدير -->
+            <div class="col-md-6 col-lg-5">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">📊</div>
+                        <h4>بوابة المدير</h4>
+                        <p>
+                            متابعة الشكاوى وإدارة النظام والاطلاع على الإحصائيات والتقارير.
+                        </p>
+                    </div>
+                    <a href="{% url 'login' %}?role=admin" class="btn btn-success w-100">
+                        دخول المدير
+                    </a>
+                </div>
+            </div>
+
+        {% elif user.is_superuser or user.role == 'admin' %}
+
+            <!-- خدمات المدير -->
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">📊</div>
+                        <h4>لوحة تحكم المدير</h4>
+                        <p>
+                            عرض إحصائيات الشكاوى ومتابعة حالتها أولاً بأول.
+                        </p>
+                    </div>
+                    <a href="{% url 'dashboard' %}" class="btn btn-success w-100">
+                        فتح لوحة المدير
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">📁</div>
+                        <h4>إدارة الشكاوى</h4>
+                        <p>
+                            إدارة سجلات الشكاوى وتحديث حالاتها من لوحة الإدارة.
+                        </p>
+                    </div>
+                    <a href="{% url 'admin:complaints_complaint_changelist' %}" class="btn btn-dark w-100">
+                        إدارة الشكاوى
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">📈</div>
+                        <h4>تصدير التقارير</h4>
+                        <p>
+                            استخراج بيانات الشكاوى والاستبيانات بصيغة Excel.
+                        </p>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'export_excel' %}" class="btn btn-outline-success">
+                            تصدير الشكاوى
+                        </a>
+                        <a href="{% url 'export_survey' %}" class="btn btn-outline-warning">
+                            تصدير الاستبيان
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+
+            <!-- خدمات الموظف -->
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">👤</div>
+                        <h4>لوحة تحكم الموظف</h4>
+                        <p>
+                            عرض الشكاوى السابقة ومتابعة حالة معالجتها.
+                        </p>
+                    </div>
+                    <a href="{% url 'my_complaints' %}" class="btn btn-primary w-100">
+                        فتح لوحة الموظف
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">📝</div>
+                        <h4>تقديم شكوى جديدة</h4>
+                        <p>
+                            إرسال شكوى جديدة ليتم تحليلها وتصنيفها تلقائياً.
+                        </p>
+                    </div>
+                    <a href="{% url 'submit_complaint' %}" class="btn btn-primary w-100">
+                        تقديم شكوى
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="service-card text-center">
+                    <div>
+                        <div class="service-icon">⭐</div>
+                        <h4>تقييم النظام</h4>
+                        <p>
+                            شاركنا رأيك وملاحظاتك من خلال تعبئة الاستبيان.
+                        </p>
+                    </div>
+                    <a href="{% url 'survey' %}" class="btn btn-warning w-100">
+                        فتح الاستبيان
+                    </a>
+                </div>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    {% if user.is_authenticated %}
+        <div class="text-center mt-5">
+            <form action="{% url 'logout' %}" method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger px-4">
+                    تسجيل الخروج
+                </button>
+            </form>
+        </div>
+    {% endif %}
+
+</main>
+
+<footer>
+    <div class="container">
+        نظام إدارة الشكاوى الذكي © 2026
+    </div>
+</footer>
+
+</body>
+</html>
