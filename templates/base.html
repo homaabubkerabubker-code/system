@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,453 +7,63 @@
 
     <title>{% block title %}نظام إدارة الشكاوى الذكي{% endblock %}</title>
 
-    <!-- Bootstrap RTL -->
+    <!-- Bootstrap 5.3 RTL -->
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
 
-    <!-- Cairo Font -->
+    <!-- خط Cairo -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
-    <style>
+    <!-- نظام التصميم الموحّد -->
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2">
 
-        /* =========================
-           لوحة الألوان (نمط نعناعي هادئ)
-        ========================= */
-
-        :root {
-            /* الأخضر الأساسي */
-            --primary: #5BAE88;
-            --primary-hover: #468F6D;
-            --primary-light: #E7F3EC;
-            --primary-soft: #F1F8F4;
-
-            /* الخلفيات */
-            --background: #F1F7F3;
-            --white: #FFFFFF;
-
-            /* النصوص */
-            --text-dark: #223A32;
-            --text-muted: #6E827B;
-
-            /* الحدود */
-            --border: #E3EEE8;
-
-            /* الحالات */
-            --success: #2E9E6B;
-            --success-light: #E4F4EB;
-            --warning: #C98A2E;
-            --warning-light: #FBF0DC;
-            --danger: #D9534F;
-            --danger-light: #FCE7E6;
-            --info: #3E8AAE;
-            --info-light: #E4F1F7;
-        }
-
-        /* =========================
-           إعدادات الصفحة العامة
-        ========================= */
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Cairo', sans-serif;
-            background-color: var(--background);
-            color: var(--text-dark);
-
-            display: flex;
-            flex-direction: column;
-
-            min-height: 100vh;
-            margin: 0;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* =========================
-           شريط التنقل العلوي
-        ========================= */
-
-        .navbar-custom {
-            background-color: var(--white);
-            border-bottom: 1px solid var(--border);
-
-            box-shadow: 0 4px 18px rgba(70, 143, 109, 0.05);
-
-            padding: 14px 0;
-        }
-
-        .navbar-custom .navbar-brand {
-            color: var(--text-dark) !important;
-            font-weight: 800;
-            font-size: 1.15rem;
-
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-
-            transition: 0.2s;
-        }
-
-        .navbar-custom .navbar-brand:hover {
-            color: var(--primary-hover) !important;
-        }
-
-        /* أيقونة العلامة */
-        .brand-badge {
-            width: 38px;
-            height: 38px;
-
-            background-color: var(--primary);
-            color: var(--white);
-
-            border-radius: 12px;
-
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-
-            font-size: 1.05rem;
-            font-weight: 800;
-
-            box-shadow: 0 4px 10px rgba(91, 174, 136, 0.35);
-        }
-
-        .navbar-custom .navbar-text {
-            color: var(--text-muted);
-            font-weight: 600;
-        }
-
-        /* وسم ترحيبي */
-        .user-chip {
-            background-color: var(--primary-soft);
-            color: var(--primary-hover);
-
-            border: 1px solid var(--primary-light);
-            border-radius: 30px;
-
-            padding: 6px 16px;
-
-            font-weight: 700;
-            font-size: 0.9rem;
-        }
-
-        /* =========================
-           زر تسجيل الخروج
-        ========================= */
-
-        .btn-outline-custom-nav {
-            color: var(--primary-hover);
-            background-color: transparent;
-
-            border: 1.5px solid var(--primary-light);
-            border-radius: 30px;
-
-            font-weight: 700;
-            padding: 7px 22px;
-
-            transition: all 0.25s ease;
-        }
-
-        .btn-outline-custom-nav:hover {
-            background-color: var(--primary);
-            color: var(--white);
-            border-color: var(--primary);
-        }
-
-        /* =========================
-           المحتوى الرئيسي
-        ========================= */
-
-        .main-content {
-            flex: 1;
-            padding-top: 42px;
-            padding-bottom: 60px;
-        }
-
-        /* =========================
-           البطاقات
-        ========================= */
-
-        .card-custom {
-            background-color: var(--white);
-
-            border: 1px solid var(--border);
-            border-radius: 18px;
-
-            box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
-
-            transition: all 0.3s ease;
-            overflow: hidden;
-        }
-
-        .card-custom:hover {
-            transform: translateY(-3px);
-
-            box-shadow: 0 14px 30px rgba(46, 91, 74, 0.09);
-            border-color: #CDE7DA;
-        }
-
-        /* =========================
-           الأزرار الأساسية
-        ========================= */
-
-        .btn-custom {
-            background-color: var(--primary);
-            color: var(--white);
-
-            border: 1px solid var(--primary);
-            border-radius: 30px;
-
-            font-weight: 700;
-            padding: 11px 26px;
-
-            transition: all 0.25s ease;
-        }
-        .btn-custom:hover {
-            background-color: var(--primary-hover);
-            border-color: var(--primary-hover);
-
-            color: var(--white);
-
-            box-shadow: 0 8px 18px rgba(91, 174, 136, 0.3);
-        }
-
-        /* =========================
-           الأزرار الثانوية
-        ========================= */
-
-        .btn-outline-custom {
-            background-color: transparent;
-            color: var(--primary-hover);
-
-            border: 1.5px solid var(--primary);
-            border-radius: 30px;
-
-            font-weight: 700;
-            padding: 11px 26px;
-
-            transition: all 0.25s ease;
-        }
-
-        .btn-outline-custom:hover {
-            background-color: var(--primary);
-            color: var(--white);
-            border-color: var(--primary);
-        }
-
-        /* =========================
-           العناوين والنصوص
-        ========================= */
-
-        h1, h2, h3, h4, h5, h6 {
-            color: var(--text-dark);
-            font-weight: 700;
-        }
-
-        p {
-            color: var(--text-muted);
-        }
-
-        .text-primary-custom {
-            color: var(--primary-hover) !important;
-        }
-
-        .bg-primary-custom {
-            background-color: var(--primary) !important;
-        }
-
-        .bg-light-custom {
-            background-color: var(--primary-light) !important;
-        }
-
-        /* =========================
-           الشارات (Badges)
-        ========================= */
-
-        .soft-badge {
-            display: inline-block;
-            border-radius: 8px;
-            padding: 6px 13px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .badge-priority-high {
-            background-color: var(--danger-light);
-            color: var(--danger);
-        }
-
-        .badge-priority-medium {
-            background-color: var(--warning-light);
-            color: var(--warning);
-        }
-
-        .badge-priority-low {
-            background-color: var(--success-light);
-            color: var(--success);
-        }
-
-        .badge-status-pending {
-            background-color: var(--warning-light);
-            color: var(--warning);
-        }
-
-        .badge-status-progress {
-            background-color: var(--info-light);
-            color: var(--info);
-        }
-
-        .badge-status-resolved {
-            background-color: var(--success-light);
-            color: var(--success);
-        }
-
-        .badge-status-closed {
-            background-color: #EEF1F0;
-            color: var(--text-muted);
-        }
-
-        /* =========================
-           حقول الإدخال
-        ========================= */
-
-        .form-control,
-        .form-select {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-
-            padding: 11px 15px;
-
-            font-family: 'Cairo', sans-serif;
-            color: var(--text-dark);
-
-            background-color: var(--white);
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: var(--primary);
-
-            box-shadow: 0 0 0 4px rgba(91, 174, 136, 0.14);
-        }
-
-        /* =========================
-           التذييل
-        ========================= */
-
-        .main-footer {
-            background-color: var(--white);
-
-            border-top: 1px solid var(--border);
-
-            color: var(--text-muted);
-
-            padding: 22px 0;
-            font-size: 0.88rem;
-
-            margin-top: auto;
-        }
-
-        /* =========================
-           الروابط
-        ========================= */
-
-        a {
-            transition: 0.2s ease;
-        }
-
-        /* =========================
-           تحديد النص
-        ========================= */
-
-        ::selection {
-            background-color: var(--primary-light);
-            color: var(--primary-hover);
-        }
-
-    </style>
+    {% block extra_css %}{% endblock %}
 </head>
 
-<body>
+<body class="{% block body_class %}{% endblock %}">
 
-    <!-- شريط التنقل العلوي -->
+{% block layout %}
+    {# ===== التخطيط العام (الصفحات العامة) ===== #}
+    <div class="d-flex flex-column min-vh-100">
 
-    <nav class="navbar navbar-expand-lg navbar-custom">
+        {% include 'partials/public_header.html' %}
 
-        <div class="container">
+        <main class="public-main">
+            {% block content %}{% endblock %}
+        </main>
 
-            <a class="navbar-brand" href="/">
-                <span class="brand-badge">ش</span>
-                نظام إدارة الشكاوى الذكي
-            </a>
-
-            <div class="d-flex align-items-center gap-3">
-
-                {% if request.user.is_authenticated %}
-
-                    <span class="navbar-text user-chip d-none d-sm-inline">
-                        مرحباً، {{ request.user.username }}
-                    </span>
-
-                    <form action="{% url 'logout' %}"
-                          method="post"
-                          class="d-inline m-0">
-
-                        {% csrf_token %}
-
-                        <button type="submit"
-                                class="btn btn-outline-custom-nav">
-                            تسجيل خروج
-                        </button>
-
-                    </form>
-
-                {% else %}
-
-                    <a href="{% url 'login' %}"
-                       class="btn btn-outline-custom-nav">
-                        تسجيل الدخول
-                    </a>
-
-                {% endif %}
-
-            </div>
-
-        </div>
-
-    </nav>
-
-
-    <!-- محتوى الصفحة -->
-
-    <div class="container main-content">
-
-        {% block content %}
-        {% endblock %}
+        {% include 'partials/public_footer.html' %}
 
     </div>
+{% endblock %}
 
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
-    <!-- التذييل -->
+<script>
+    // تفعيل/إخفاء القائمة الجانبية على الشاشات الصغيرة
+    (function () {
+        var toggle = document.getElementById('sidebarToggle');
+        var sidebar = document.getElementById('appSidebar');
+        var backdrop = document.getElementById('sidebarBackdrop');
 
-    <footer class="main-footer text-center">
+        function close() {
+            if (sidebar) sidebar.classList.remove('open');
+            if (backdrop) backdrop.classList.remove('show');
+        }
 
-        <div class="container">
-            <p class="mb-0">
-                جميع الحقوق محفوظة &copy; 2026 |
-                جامعة النيلين - مشروع تخرج قسم نظم المعلومات الإدارية
-            </p>
+        if (toggle && sidebar) {
+            toggle.addEventListener('click', function () {
+                sidebar.classList.toggle('open');
+                if (backdrop) backdrop.classList.toggle('show');
+            });
+        }
+        if (backdrop) backdrop.addEventListener('click', close);
+    })();
+</script>
 
-        </div>
-
-    </footer>
-
-
-    <!-- Bootstrap JS -->
-
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
 
 </body>
 </html>

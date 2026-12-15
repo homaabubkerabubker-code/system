@@ -1,0 +1,116 @@
+{% extends 'layouts/dashboard.html' %}
+{% load complaint_extras %}
+
+{% block title %}نتائج الاستبيان | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block content %}
+
+<div class="page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <div class="breadcrumb-custom"><a href="{% url 'dashboard' %}">لوحة المدير</a> / نتائج الاستبيان</div>
+        <h1>نتائج الاستبيان</h1>
+        <p>إجابات الموظفين على استبيان تقييم النظام الذكي لإدارة الشكاوى.</p>
+    </div>
+    <a href="{% url 'export_survey' %}" class="btn btn-primary-custom">📤 تصدير النتائج</a>
+</div>
+
+{% survey_average 'q1_procedural' as avg_q1 %}
+{% survey_average 'q2_procedural' as avg_q2 %}
+{% survey_average 'q3_interactional' as avg_q3 %}
+{% survey_average 'q4_system' as avg_q4 %}
+{% survey_average 'q5_satisfaction' as avg_q5 %}
+
+<!-- المعدلات -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">📝</div>
+            <div class="stat-value">{% survey_total %}</div>
+            <div class="stat-label">إجمالي التقييمات</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-label" style="margin-top:10px;">متوسط سهولة الإجراءات</div>
+            <div class="stat-value">{{ avg_q1|default:"غير متوفر" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-label" style="margin-top:10px;">متوسط وقت المعالجة</div>
+            <div class="stat-value">{{ avg_q2|default:"غير متوفر" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-label" style="margin-top:10px;">متوسط الاحترام</div>
+            <div class="stat-value">{{ avg_q3|default:"غير متوفر" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-label" style="margin-top:10px;">متوسط سرعة النظام</div>
+            <div class="stat-value">{{ avg_q4|default:"غير متوفر" }}</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-2">
+        <div class="stat-card stat-success">
+            <span class="stat-accent"></span>
+            <div class="stat-label" style="margin-top:10px;">متوسط الرضا العام</div>
+            <div class="stat-value">{{ avg_q5|default:"غير متوفر" }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- الجدول التفصيلي -->
+<div class="card-custom">
+    <div class="card-head">
+        <h5>السجل التفصيلي للإجابات</h5>
+        <span class="badge-soft badge-category">{% survey_total %} سجل</span>
+    </div>
+
+    {% recent_surveys 100 as survey_rows %}
+    {% if survey_rows %}
+    <div class="table-wrap m-3">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>سهولة الإجراءات</th>
+                    <th>وقت المعالجة</th>
+                    <th>الاحترام</th>
+                    <th>سرعة النظام</th>
+                    <th>الرضا العام</th>
+                    <th>تاريخ التقييم</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in survey_rows %}
+                <tr>
+                    <td class="fw-bold" style="color: var(--text-muted);">{{ s.id }}</td>
+                    <td>{{ s.get_q1_procedural_display|default:"غير محدد" }}</td>
+                    <td>{{ s.get_q2_procedural_display|default:"غير محدد" }}</td>
+                    <td>{{ s.get_q3_interactional_display|default:"غير محدد" }}</td>
+                    <td>{{ s.get_q4_system_display|default:"غير محدد" }}</td>
+                    <td><span class="badge-soft badge-status-resolved">{{ s.get_q5_satisfaction_display|default:"غير محدد" }}</span></td>
+                    <td style="color: var(--text-muted);">{{ s.created_at|date:"Y-m-d" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state m-3">
+        <div class="empty-icon">📝</div>
+        <h5 class="fw-bold" style="color: var(--primary);">لا توجد نتائج</h5>
+        <p class="mb-0">لم يقم أي موظف بتعبئة الاستبيان حتى الآن.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

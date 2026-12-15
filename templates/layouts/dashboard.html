@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block body_class %}app-body{% endblock %}
+
+{% block layout %}
+
+<div class="app-shell">
+
+    {% include 'partials/sidebar.html' %}
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="app-main">
+
+        <!-- الشريط العلوي -->
+        <header class="app-topbar">
+
+            <div class="d-flex align-items-center gap-3">
+                <button type="button"
+                        class="topbar-icon-btn sidebar-toggle"
+                        id="sidebarToggle"
+                        aria-label="القائمة">
+                    ☰
+                </button>
+                <div>
+                    <h1 class="topbar-title">نظام إدارة الشكاوى الذكي</h1>
+                </div>
+            </div>
+
+            <div class="topbar-actions">
+
+                {% if not request.user.is_superuser and request.user.role != 'admin' %}
+                    <a href="{% url 'notifications' %}"
+                       class="topbar-icon-btn"
+                       title="الإشعارات">
+                        🔔
+                    </a>
+                {% endif %}
+
+                <a href="{% url 'profile' %}" class="topbar-user-chip" title="معلومات الحساب">
+                    <span class="avatar-circle">{{ request.user.username|first|upper }}</span>
+                    <span class="d-none d-sm-flex flex-column text-end">
+                        <span class="chip-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+                        <span class="chip-role">
+                            {% if request.user.is_superuser or request.user.role == 'admin' %}
+                                مدير النظام
+                            {% else %}
+                                موظف{% if request.user.department %} - {{ request.user.department }}{% endif %}
+                            {% endif %}
+                        </span>
+                    </span>
+                </a>
+
+            </div>
+
+        </header>
+
+        <!-- محتوى الصفحة -->
+        <main class="app-content">
+
+            {% include 'partials/messages.html' %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}الإشعارات | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="breadcrumb-custom"><a href="{% url 'my_complaints' %}">لوحة الموظف</a> / الإشعارات</div>
+    <h1>الإشعارات والردود</h1>
+    <p>جميع التحديثات والردود الصادرة من الإدارة حول شكاويك.</p>
+</div>
+
+<div class="card-custom">
+    <div class="card-head">
+        <h5>سجل الإشعارات</h5>
+        <span class="badge-soft badge-category">{{ notifications|length }} إشعار</span>
+    </div>
+
+    <div class="card-body-custom">
+        {% if notifications %}
+            {% for note in notifications %}
+                <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 py-3 border-bottom">
+                    <div class="d-flex gap-3">
+                        <span class="avatar-circle" style="width:38px;height:38px;flex-basis:38px;font-size:0.95rem;">🔔</span>
+                        <div>
+                            <div class="fw-bold" style="color: var(--text-dark); font-size: 0.93rem;">{{ note.message }}</div>
+                            <small style="color: var(--text-faint);">{{ note.created_at|date:"Y-m-d H:i" }}</small>
+                        </div>
+                    </div>
+                    {% if note.complaint %}
+                        <a href="{% url 'complaint_detail' note.complaint.id %}" class="btn btn-soft-custom btn-sm-custom">
+                            تفاصيل الشكوى #{{ note.complaint.id }}
+                        </a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">🔔</div>
+                <h5 class="fw-bold" style="color: var(--primary);">لا توجد إشعارات</h5>
+                <p class="mb-0">ستظهر هنا الردود والتحديثات الصادرة من الإدارة على شكاويك.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

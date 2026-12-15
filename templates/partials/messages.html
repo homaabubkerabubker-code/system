@@ -1,0 +1,20 @@
+{% if messages %}
+<div class="mb-3 d-flex flex-column gap-2">
+    {% for message in messages %}
+        <div class="alert-custom
+                    {% if message.tags == 'success' %}alert-success-custom
+                    {% elif message.tags == 'error' or message.tags == 'danger' %}alert-danger-custom
+                    {% elif message.tags == 'warning' %}alert-warning-custom
+                    {% else %}alert-info-custom{% endif %}"
+             role="alert">
+            <span class="alert-symbol">
+                {% if message.tags == 'success' %}✓
+                {% elif message.tags == 'error' or message.tags == 'danger' %}✕
+                {% elif message.tags == 'warning' %}⚠
+                {% else %}ℹ{% endif %}
+            </span>
+            <span>{{ message }}</span>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}

@@ -1,3 +1,9 @@
+/* =========================================================
+   نظام إدارة الشكاوى الذكي - تنسيقات لوحة الإدارة (Django admin)
+   الهوية البصرية: الأزرق الكحلي (Navy #1E2F52) + التركوازي (#2AA79B)
+   متوافقة مع الهوية الموحّدة في app.css
+   ========================================================= */
+
 /* الخط والخلفية العامة */
 body,
 input,
@@ -9,13 +15,13 @@ button,
 }
 
 body {
-    background: #F5F8F7 !important;
-    color: #334155;
+    background: #F4F6FA !important;
+    color: #46566B;
 }
 
 /* الشريط العلوي */
 #header {
-    background: #176B67 !important;
+    background: #1E2F52 !important;
     color: #FFFFFF !important;
     padding: 15px 25px !important;
 }
@@ -31,12 +37,12 @@ body {
 }
 
 #user-tools a {
-    color: #DCEFEB !important;
+    color: #C7D2E4 !important;
 }
 
 /* شريط التنقل */
 div.breadcrumbs {
-    background: #125652 !important;
+    background: #16243F !important;
     color: #FFFFFF !important;
     padding: 12px 25px !important;
 }
@@ -47,14 +53,14 @@ div.breadcrumbs a {
 
 /* العناوين */
 h1, h2, h3 {
-    color: #176B67 !important;
+    color: #1E2F52 !important;
     font-weight: 700 !important;
 }
 
 /* البطاقات والأقسام */
 .module,
 .inline-group {
-    border: 1px solid #E2EAE8 !important;
+    border: 1px solid #E4E9F0 !important;
     border-radius: 10px !important;
     overflow: hidden;
     background: #FFFFFF !important;
@@ -63,19 +69,19 @@ h1, h2, h3 {
 .module caption,
 .module h2,
 .inline-group h2 {
-    background: #DCEFEB !important;
-    color: #176B67 !important;
+    background: #E7ECF5 !important;
+    color: #1E2F52 !important;
     font-weight: 700 !important;
     padding: 12px !important;
 }
 
 /* الروابط */
 a {
-    color: #176B67;
+    color: #1E2F52;
 }
 
 a:hover {
-    color: #125652;
+    color: #2AA79B;
 }
 
 /* الأزرار */
@@ -84,7 +90,7 @@ input[type="submit"],
 input.default,
 .submit-row input,
 .object-tools a {
-    background: #176B67 !important;
+    background: #1E2F52 !important;
     color: #FFFFFF !important;
     border: none !important;
     border-radius: 7px !important;
@@ -98,14 +104,14 @@ input[type="submit"]:hover,
 input.default:hover,
 .submit-row input:hover,
 .object-tools a:hover {
-    background: #125652 !important;
+    background: #16243F !important;
 }
 
 /* حقول الإدخال */
 input,
 select,
 textarea {
-    border: 1px solid #E2EAE8 !important;
+    border: 1px solid #E4E9F0 !important;
     border-radius: 6px !important;
     padding: 8px !important;
 }
@@ -113,7 +119,7 @@ textarea {
 input:focus,
 select:focus,
 textarea:focus {
-    border-color: #176B67 !important;
+    border-color: #2AA79B !important;
     outline: none;
 }
 
@@ -125,24 +131,24 @@ textarea:focus {
 }
 
 #changelist table thead th {
-    background: #DCEFEB !important;
-    color: #176B67 !important;
+    background: #E7ECF5 !important;
+    color: #1E2F52 !important;
     font-weight: 700;
 }
 
 #changelist table tbody tr:hover {
-    background: #F5F8F7 !important;
+    background: #F4F6FA !important;
 }
 
 /* قائمة الفلاتر */
 #changelist-filter h2 {
-    background: #176B67 !important;
+    background: #1E2F52 !important;
     color: #FFFFFF !important;
 }
 
 #changelist-filter {
     background: #FFFFFF;
-    border: 1px solid #E2EAE8;
+    border: 1px solid #E4E9F0;
     border-radius: 8px;
 }
 

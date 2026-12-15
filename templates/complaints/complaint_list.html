@@ -1,0 +1,82 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}قائمة الشكاوى | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block content %}
+
+<div class="page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <div class="breadcrumb-custom"><a href="{% url 'dashboard' %}">لوحة التحكم</a> / قائمة الشكاوى</div>
+        <h1>
+            {% if request.GET.status == 'in_progress' %}
+                الشكاوى قيد المعالجة
+            {% elif request.GET.status == 'resolved' %}
+                الشكاوى التي تم حلها
+            {% elif request.GET.status == 'pending' %}
+                الشكاوى قيد الانتظار
+            {% elif request.GET.category %}
+                شكاوى قسم: {{ request.GET.category }}
+            {% else %}
+                جميع الشكاوى
+            {% endif %}
+        </h1>
+        <p>عرض ومتابعة الشكاوى المسجلة في النظام.</p>
+    </div>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-custom">العودة للوحة التحكم</a>
+</div>
+
+<div class="card-custom">
+    <div class="card-head">
+        <h5>النتائج</h5>
+        <span class="badge-soft badge-category">{{ complaints|length }} شكوى</span>
+    </div>
+
+    {% if complaints %}
+    <div class="table-wrap m-3">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>العنوان</th>
+                    <th>القسم / التصنيف</th>
+                    <th>الحالة</th>
+                    <th>التاريخ</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td class="fw-bold" style="color: var(--text-muted);">{{ complaint.id }}</td>
+                    <td style="text-align: start;">{{ complaint.title|default:"غير محدد" }}</td>
+                    <td><span class="badge-soft badge-category">{{ complaint.category|default:"غير محدد" }}</span></td>
+                    <td>
+                        {% if complaint.status == 'pending' %}
+                            <span class="badge-soft badge-status-pending">{{ complaint.get_status_display }}</span>
+                        {% elif complaint.status == 'in_progress' %}
+                            <span class="badge-soft badge-status-progress">{{ complaint.get_status_display }}</span>
+                        {% elif complaint.status == 'resolved' %}
+                            <span class="badge-soft badge-status-resolved">{{ complaint.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge-soft badge-status-closed">{{ complaint.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--text-muted);">{{ complaint.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'complaint_detail' complaint.id %}" class="btn btn-soft-custom btn-sm-custom">عرض</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state m-3">
+        <div class="empty-icon">📋</div>
+        <h5 class="fw-bold" style="color: var(--primary);">لا توجد شكاوى مطابقة</h5>
+        <p class="mb-0">لا توجد شكاوى تطابق هذا التصنيف حالياً.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

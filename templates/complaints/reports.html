@@ -1,0 +1,108 @@
+{% extends 'layouts/dashboard.html' %}
+{% load complaint_extras %}
+
+{% block title %}التقارير والتصدير | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <div class="breadcrumb-custom"><a href="{% url 'dashboard' %}">لوحة المدير</a> / التقارير</div>
+    <h1>التقارير والتصدير</h1>
+    <p>ملخص إحصائي للشكاوى مع إمكانية تصدير البيانات إلى ملفات CSV/Excel.</p>
+</div>
+
+<!-- ملخص إحصائي -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">{% complaint_count %}</div>
+            <div class="stat-label">إجمالي الشكاوى</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-warning">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">🕵️</div>
+            <div class="stat-value">{% complaint_count is_anonymous=True %}</div>
+            <div class="stat-label">شكاوى مجهولة</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-success">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">✓</div>
+            <div class="stat-value">{% complaint_count status='resolved' %}</div>
+            <div class="stat-label">تم حلّها</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-info">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">📝</div>
+            <div class="stat-value">{% survey_total %}</div>
+            <div class="stat-label">تقييمات الاستبيان</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- تصدير الشكاوى -->
+    <div class="col-md-6">
+        <div class="card-custom h-100">
+            <div class="card-head"><h5>📤 تصدير بيانات الشكاوى</h5></div>
+            <div class="card-body-custom d-flex flex-column">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    تصدير جميع الشكاوى مع التصنيف والأولوية والحالة وتاريخ التقديم إلى ملف CSV
+                    (متوافق مع Excel).
+                </p>
+                <div class="info-row"><span class="info-label">عدد السجلات</span><span class="info-value">{% complaint_count %}</span></div>
+                <div class="info-row"><span class="info-label">صيغة الملف</span><span class="info-value">CSV / Excel</span></div>
+                <a href="{% url 'export_excel' %}" class="btn btn-primary-custom mt-3">
+                    تصدير الشكاوى
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- تصدير الاستبيان -->
+    <div class="col-md-6">
+        <div class="card-custom h-100">
+            <div class="card-head"><h5>📤 تصدير نتائج الاستبيان</h5></div>
+            <div class="card-body-custom d-flex flex-column">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">
+                    تصدير جميع إجابات الاستبيان الخمسة مع تواريخ التقييم إلى ملف CSV
+                    (متوافق مع Excel).
+                </p>
+                <div class="info-row"><span class="info-label">عدد السجلات</span><span class="info-value">{% survey_total %}</span></div>
+                <div class="info-row"><span class="info-label">صيغة الملف</span><span class="info-value">CSV / Excel</span></div>
+                <a href="{% url 'export_survey' %}" class="btn btn-primary-custom mt-3">
+                    تصدير نتائج الاستبيان
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- وصول سريع -->
+<div class="card-custom mt-4">
+    <div class="card-head"><h5>وصول سريع</h5></div>
+    <div class="card-body-custom">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <a href="{% url 'dashboard' %}" class="btn btn-outline-custom w-100">📊 لوحة التحكم</a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'admin:complaints_complaint_changelist' %}" class="btn btn-outline-custom w-100">🗂️ إدارة الشكاوى</a>
+            </div>
+            <div class="col-md-4">
+                <a href="{% url 'survey_results' %}" class="btn btn-outline-custom w-100">📝 نتائج الاستبيان</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

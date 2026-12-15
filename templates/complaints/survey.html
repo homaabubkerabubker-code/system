@@ -1,161 +1,60 @@
-{% extends 'base.html' %}
+{% extends 'layouts/dashboard.html' %}
 
-{% block title %}استبيان رضا المستخدمين{% endblock %}
+{% block title %}استبيان تقييم النظام | نظام إدارة الشكاوى الذكي{% endblock %}
 
 {% block content %}
 
-<style>
-    .survey-container {
-        max-width: 800px;
-        margin: 10px auto;
-    }
+<div class="page-heading">
+    <div class="breadcrumb-custom"><a href="{% url 'my_complaints' %}">لوحة الموظف</a> / الاستبيان</div>
+    <h1>استبيان تقييم النظام</h1>
+    <p>نرجو التكرم بالإجابة على الأسئلة التالية لمساعدتنا في تحسين جودة الخدمة.</p>
+</div>
 
-    .survey-card {
-        background: #FFFFFF;
-        border: 1px solid var(--border);
-        border-radius: 22px;
-        overflow: hidden;
-        box-shadow: 0 10px 30px rgba(46, 91, 74, 0.06);
-    }
+<div class="row justify-content-center">
+    <div class="col-lg-8">
 
-    .survey-header {
-        background: linear-gradient(135deg, #5BAE88 0%, #468F6D 100%);
-        color: #FFFFFF;
-        padding: 30px 25px;
-        text-align: center;
-    }
+        <div class="card-custom">
+            <div class="card-head" style="background-color: var(--primary); border-radius: var(--radius-lg) var(--radius-lg) 0 0;">
+                <h5 style="color: #fff;">تقييم تجربة استخدام النظام الذكي لإدارة الشكاوى</h5>
+            </div>
 
-    .survey-header h4 {
-        color: #FFFFFF !important;
-        font-weight: 800;
-        margin-bottom: 10px;
-    }
+            <div class="card-body-custom">
+                <form method="post">
+                    {% csrf_token %}
 
-    .survey-header p {
-        color: #E7F3EC;
-        font-size: 14px;
-        margin-bottom: 0;
-    }
+                    <div class="mb-3 p-3" style="background-color: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);">
+                        <label class="form-label">1. إجراءات تقديم الشكوى كانت واضحة وسهلة.</label>
+                        {{ form.q1_procedural }}
+                    </div>
 
-    .survey-body {
-        padding: 30px;
-    }
+                    <div class="mb-3 p-3" style="background-color: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);">
+                        <label class="form-label">2. تمت معالجة شكواي في وقت معقول.</label>
+                        {{ form.q2_procedural }}
+                    </div>
 
-    .question-box {
-        background: #F8FBF9;
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 18px;
-        margin-bottom: 20px;
-    }
+                    <div class="mb-3 p-3" style="background-color: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);">
+                        <label class="form-label">3. تم التعامل معي باحترام واهتمام من قبل الإدارة.</label>
+                        {{ form.q3_interactional }}
+                    </div>
 
-    .question-box label {
-        color: var(--text-dark);
-        font-weight: 600;
-        display: block;
-        margin-bottom: 12px;
-    }
+                    <div class="mb-3 p-3" style="background-color: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);">
+                        <label class="form-label">4. النظام الجديد أسرع وأفضل من الطرق التقليدية.</label>
+                        {{ form.q4_system }}
+                    </div>
 
-    .question-box select,
-    .question-box input {
-        border: 1px solid #D5E7DD;
-        border-radius: 10px;
-        padding: 10px;
-        width: 100%;
-        background-color: #FFFFFF;
-        font-family: 'Cairo', sans-serif;
-        color: var(--text-dark);
-    }
+                    <div class="mb-4 p-3" style="background-color: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius);">
+                        <label class="form-label">5. بشكل عام، أنا راضٍ عن تجربة استخدام النظام.</label>
+                        {{ form.q5_satisfaction }}
+                    </div>
 
-    .question-box select:focus,
-    .question-box input:focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 4px rgba(91, 174, 136, 0.14);
-        outline: none;
-    }
+                    <button type="submit" class="btn btn-primary-custom w-100">
+                        إرسال التقييم
+                    </button>
 
-    .survey-submit {
-        background: var(--primary);
-        color: #FFFFFF;
-        border: none;
-        border-radius: 30px;
-        padding: 14px;
-        font-weight: 700;
-        transition: 0.2s;
-    }
-
-    .survey-submit:hover {
-        background: var(--primary-hover);
-        color: #FFFFFF;
-        box-shadow: 0 10px 22px rgba(91, 174, 136, 0.3);
-    }
-
-    @media (max-width: 576px) {
-        .survey-body {
-            padding: 18px;
-        }
-    }
-</style>
-
-<div class="survey-container">
-
-    <div class="survey-card">
-
-        <div class="survey-header">
-            <h4>استبيان تقييم النظام الذكي لإدارة الشكاوى</h4>
-            <p>
-                نرجو التكرم بالإجابة على الأسئلة التالية لمساعدتنا
-                في تحسين جودة الخدمة.
-            </p>
+                </form>
+            </div>
         </div>
 
-        <div class="survey-body">
-
-            <form method="post">
-                {% csrf_token %}
-
-                <div class="question-box">
-                    <label>
-                        1. إجراءات تقديم الشكوى كانت واضحة وسهلة.
-                    </label>
-                    {{ form.q1_procedural }}
-                </div>
-
-                <div class="question-box">
-                    <label>
-                        2. تمت معالجة شكواي في وقت معقول.
-                    </label>
-                    {{ form.q2_procedural }}
-                </div>
-
-                <div class="question-box">
-                    <label>
-                        3. تم التعامل معي باحترام واهتمام من قبل الإدارة.
-                    </label>
-                    {{ form.q3_interactional }}
-                </div>
-
-                <div class="question-box">
-                    <label>
-                        4. النظام الجديد أسرع وأفضل من الطرق التقليدية.
-                    </label>
-                    {{ form.q4_system }}
-                </div>
-
-                <div class="question-box">
-                    <label>
-                        5. بشكل عام، أنا راضٍ عن تجربة استخدام النظام.
-                    </label>
-                    {{ form.q5_satisfaction }}
-                </div>
-
-                <button type="submit" class="btn survey-submit w-100">
-                    إرسال التقييم
-                </button>
-
-            </form>
-
-        </div>
     </div>
 </div>
 

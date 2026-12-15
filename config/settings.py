@@ -16,14 +16,35 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
+# ==========================================================================
+# تحميل المتغيرات الحسّاسة من ملف .env (بدون مكتبات خارجية).
+# الغرض: عدم كتابة SECRET_KEY / FERNET_KEY / DEBUG داخل الكود مباشرةً.
+# ==========================================================================
+import os
+
+
+def _load_env_file(env_path):
+    """يقرأ ملف .env ويضبط القيم غير المعرّفة مسبقاً في البيئة."""
+    try:
+        with open(env_path, encoding='utf-8') as env_file:
+            for line in env_file:
+                line = line.strip()
+                if not line or line.startswith('#') or '=' not in line:
+                    continue
+                key, _, value = line.partition('=')
+                os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+    except FileNotFoundError:
+        pass
+
+
+_load_env_file(BASE_DIR / '.env')
+
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-lhycstsrgzz9x11!+a_l2o-g2gg55f42rc@gj53$9o618su12#'
+SECRET_KEY = os.environ.get('SECRET_KEY', '')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
 
 ALLOWED_HOSTS = []
 
@@ -138,7 +159,13 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 # نموذج المستخدم المخصص (الذي سنبنيه في الخطوة القادمة)
 AUTH_USER_MODEL = 'accounts.User'
-FERNET_KEY ='uso_kMabC1SDchGWouNjL0163xkNURT8veWcpDQXAdQ='
+# مفتاح تشفير الشكاوى المجهولة — يُحمَّل من البيئة (لا يُكتب في الكود).
+FERNET_KEY = os.environ.get('FERNET_KEY', '')
+if not FERNET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured(
+        'FERNET_KEY غير معرّف. اضبطه في ملف .env للحفاظ على قدرة فك تشفير الشكاوى المجهولة.'
+    )
 # إعدادات المصادقة
 LOGIN_REDIRECT_URL = '/complaints/my-complaints/'
 LOGOUT_REDIRECT_URL = '/login/'

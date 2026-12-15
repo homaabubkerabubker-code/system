@@ -1,273 +1,276 @@
 {% extends 'base.html' %}
 
-{% block title %}
-الرئيسية | نظام إدارة الشكاوى الذكي
+{% block title %}الرئيسية | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-hero {
+        text-align: center;
+        max-width: 780px;
+        margin: 0 auto 46px;
+    }
+
+    .hero-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 18px;
+        border-radius: var(--radius-pill);
+        background-color: var(--primary-light);
+        color: var(--primary-dark);
+        font-weight: 700;
+        font-size: 0.82rem;
+        margin-bottom: 18px;
+    }
+
+    .home-hero h1 {
+        font-size: 2.15rem;
+        line-height: 1.55;
+        font-weight: 800;
+        margin-bottom: 16px;
+    }
+
+    .home-hero p {
+        color: var(--text-muted);
+        font-size: 1.02rem;
+        margin: 0;
+    }
+
+    .portal-card {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 34px 28px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        text-align: center;
+        box-shadow: var(--shadow-xs);
+        transition: var(--transition);
+    }
+
+    .portal-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow);
+        border-color: var(--border-strong);
+    }
+
+    .portal-icon {
+        width: 68px;
+        height: 68px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 18px;
+        background-color: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .portal-card h4 {
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .portal-card p {
+        color: var(--text-muted);
+        font-size: 0.93rem;
+        margin-bottom: 22px;
+    }
+
+    .feature-item {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 14px;
+        height: 100%;
+        text-align: center;
+        transition: var(--transition);
+    }
+
+    .feature-item:hover {
+        box-shadow: var(--shadow-sm);
+        border-color: var(--border-strong);
+    }
+
+    .feature-item .feature-icon {
+        font-size: 1.6rem;
+        margin-bottom: 8px;
+    }
+
+    .feature-item .feature-title {
+        font-weight: 800;
+        font-size: 0.9rem;
+        color: var(--text-dark);
+    }
+
+    .feature-item .feature-desc {
+        font-size: 0.78rem;
+        color: var(--text-faint);
+    }
+
+    /* ---------------------------------------------------
+       حاوية البوابات مع اللوح الكحلي الجانبي
+       (بنمط صفحة تسجيل الدخول)
+    --------------------------------------------------- */
+    .portal-shell {
+        max-width: 1060px;
+        margin: 0 auto;
+        display: flex;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        box-shadow: var(--shadow-lg);
+    }
+
+    /* اللوح الكحلي الجانبي */
+    .portal-visual {
+        flex: 0 0 34%;
+        position: relative;
+        overflow: hidden;
+        padding: 34px 28px;
+        color: #FFFFFF;
+        background: linear-gradient(160deg, #213358 0%, #16243F 55%, #0F1B30 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .portal-visual::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: -90px;
+        bottom: -90px;
+        width: 320px;
+        height: 320px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow:
+            0 0 0 40px rgba(255, 255, 255, 0.04),
+            0 0 0 90px rgba(255, 255, 255, 0.03);
+        pointer-events: none;
+    }
+
+    .portal-visual .visual-brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .portal-visual .visual-brand .brand-title {
+        font-weight: 800;
+        font-size: 1rem;
+        color: #FFFFFF;
+    }
+
+    .portal-visual .visual-body {
+        position: relative;
+        z-index: 1;
+    }
+
+    .portal-visual .visual-body h2 {
+        color: #E6C078;
+        font-weight: 800;
+        font-size: 1.5rem;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+
+    .portal-visual .visual-body p {
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 0.9rem;
+        margin: 0;
+    }
+
+    /* لوحة محتوى البوابات */
+    .portal-panel {
+        flex: 1;
+        min-width: 0;
+        padding: 38px 34px;
+    }
+
+    @media (max-width: 767.98px) {
+        .portal-visual {
+            display: none;
+        }
+
+        .portal-panel {
+            padding: 28px 20px;
+        }
+    }
+</style>
 {% endblock %}
 
 {% block content %}
 
-<style>
+<div class="portal-shell">
 
-/* قسم الترحيب الرئيسي */
-.home-hero {
-    background: linear-gradient(135deg, #E9F5EE 0%, #F2F9F4 100%);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 50px 30px;
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.hero-badge {
-    display: inline-block;
-    background-color: var(--white);
-    color: var(--primary-hover);
-    border: 1px solid var(--primary-light);
-    border-radius: 30px;
-    padding: 7px 18px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    margin-bottom: 20px;
-}
-
-/* العنوان الرئيسي */
-.home-title {
-    color: var(--text-dark);
-    font-size: 2.2rem;
-    font-weight: 800;
-    margin-bottom: 16px;
-    line-height: 1.6;
-}
-
-/* الوصف */
-.home-description {
-    color: var(--text-muted);
-    font-size: 1.05rem;
-    line-height: 2;
-    max-width: 720px;
-    margin: 0 auto;
-}
-
-/* بطاقات البوابات */
-.portal-card {
-    background-color: var(--white);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-
-    padding: 32px 26px;
-
-    height: 100%;
-
-    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.05);
-
-    transition: all 0.3s ease;
-}
-
-.portal-card:hover {
-    transform: translateY(-7px);
-
-    box-shadow: 0 16px 34px rgba(46, 91, 74, 0.1);
-
-    border-color: #CDE7DA;
-}
-
-/* أيقونات البطاقات */
-.portal-icon {
-    width: 78px;
-    height: 78px;
-
-    background-color: var(--primary-light);
-    border-radius: 22px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    font-size: 2.6rem;
-
-    margin: 0 auto 22px;
-}
-
-/* عنوان البطاقة */
-.portal-title {
-    color: var(--text-dark);
-    font-size: 1.3rem;
-    font-weight: 800;
-    margin-bottom: 14px;
-}
-
-/* وصف البطاقة */
-.portal-description {
-    color: var(--text-muted);
-    line-height: 1.9;
-    font-size: 0.95rem;
-
-    min-height: 78px;
-}
-
-/* أزرار الدخول */
-.portal-btn {
-    border-radius: 30px;
-    padding: 12px 20px;
-
-    font-weight: 700;
-    font-size: 1rem;
-
-    text-decoration: none;
-    display: block;
-
-    transition: all 0.25s ease;
-}
-
-/* زر الموظف */
-.employee-btn {
-    background-color: var(--primary);
-    color: #FFFFFF;
-    border: 1px solid var(--primary);
-}
-
-.employee-btn:hover {
-    background-color: var(--primary-hover);
-    color: #FFFFFF;
-    border-color: var(--primary-hover);
-    box-shadow: 0 8px 18px rgba(91, 174, 136, 0.3);
-}
-
-/* زر المدير */
-.admin-btn {
-    background-color: #FFFFFF;
-    color: var(--primary-hover);
-    border: 1.5px solid var(--primary);
-}
-
-.admin-btn:hover {
-    background-color: var(--primary);
-    color: #FFFFFF;
-}
-
-/* ملاحظة سفلية */
-.home-note {
-    color: var(--text-muted);
-    font-size: 0.88rem;
-    margin-top: 35px;
-}
-
-/* الهواتف */
-@media (max-width: 768px) {
-
-    .home-hero {
-        padding: 36px 20px;
-    }
-
-    .home-title {
-        font-size: 1.65rem;
-    }
-
-    .home-description {
-        font-size: 0.95rem;
-    }
-
-    .portal-card {
-        padding: 26px 20px;
-    }
-
-}
-
-</style>
-
-
-<!-- قسم الترحيب -->
-
-<div class="home-hero">
-
-    <span class="hero-badge">
-        ✦ منصة ذكية لإدارة الشكاوى
-    </span>
-
-    <h1 class="home-title">
-        مرحباً بك في نظام إدارة الشكاوى الذكي
-    </h1>
-
-    <p class="home-description">
-        نظام متطور لاستقبال وتحليل وتصنيف الشكاوى،
-        يضمن السرية والعدالة التنظيمية
-        لخلق بيئة عمل أفضل.
-    </p>
-
-</div>
-
-
-<!-- بوابات الدخول -->
-
-<div class="row g-4 justify-content-center">
-
-    <!-- بوابة الموظف -->
-
-    <div class="col-md-5 col-lg-4">
-
-        <div class="portal-card d-flex flex-column text-center">
-
-            <div class="portal-icon">
-                👨‍💼
-            </div>
-
-            <h4 class="portal-title">
-                بوابة الموظف
-            </h4>
-
-            <p class="portal-description">
-                تقديم الشكاوى بسرية تامة،
-                متابعة حالة الشكوى،
-                وتقييم جودة النظام.
-            </p>
-
-            <a href="{% url 'login' %}"
-               class="portal-btn employee-btn mt-auto">
-
-                دخول الموظف
-
-            </a>
-
+    <!-- اللوح الكحلي الجانبي (بنمط صفحة تسجيل الدخول) -->
+    <aside class="portal-visual">
+        <div class="visual-brand">
+            {% include 'partials/logo.html' with logo_class='brand-logo brand-logo-sm' %}
+            <span class="brand-title">نظام إدارة الشكاوى الذكي</span>
         </div>
 
-    </div>
+        <div class="visual-body">
+            <h2>صوتك مسموع،<br>وهويتك محمية</h2>
+            <p>
+                نظام ذكي لإدارة الشكاوى يضمن السرية والعدالة التنظيمية،
+                ويساعدك في متابعة شكاواك ومعالجتها بسهولة.
+            </p>
+        </div>
+    </aside>
 
+    <!-- محتوى البوابات -->
+    <div class="portal-panel">
 
-    <!-- بوابة المدير -->
+        <!-- القسم الترحيبي -->
+        <section class="home-hero">
+            <h1>نظام ذكي لإدارة شكاوى الموظفين</h1>
+    
+        </section>
 
-    <div class="col-md-5 col-lg-4">
+        <!-- بوابات الدخول -->
+        <div class="row g-4 justify-content-center">
 
-        <div class="portal-card d-flex flex-column text-center">
-
-            <div class="portal-icon">
-                👨‍💻
+            <!-- بوابة الموظف -->
+            <div class="col-md-6">
+                <div class="portal-card">
+                    <div class="portal-icon">👨‍💼</div>
+                    <h4>بوابة الموظف</h4>
+                    <p>
+                        تقديم الشكاوى بسرية تامة، بما في ذلك الشكاوى المجهولة،
+                        ومتابعة حالة الشكوى والردود الصادرة من الإدارة.
+                    </p>
+                    <a href="{% url 'login_employee' %}" class="btn btn-primary-custom mt-auto">
+                        دخول الموظف
+                    </a>
+                </div>
             </div>
 
-            <h4 class="portal-title">
-                بوابة المدير
-            </h4>
-            <p class="portal-description">
-                متابعة إحصائيات الشكاوى،
-                إدارة الحالات،
-                وتصدير التقارير ونتائج الاستبيان.
-            </p>
-
-            <a href="{% url 'login' %}"
-               class="portal-btn admin-btn mt-auto">
-
-                دخول المدير
-
-            </a>
+            <!-- بوابة المدير -->
+            <div class="col-md-6">
+                <div class="portal-card">
+                    <div class="portal-icon">👨‍💻</div>
+                    <h4>بوابة المدير</h4>
+                    <p>
+                        متابعة الإحصائيات، إدارة الشكاوى وتحديث حالاتها،
+                        الاطلاع على نتائج التصنيف الآلي، وتصدير التقارير.
+                    </p>
+                    <a href="{% url 'login_manager' %}" class="btn btn-primary-custom mt-auto">
+                        دخول المدير
+                    </a>
+                </div>
+            </div>
 
         </div>
 
     </div>
 
 </div>
-
-
-<p class="home-note text-center">
-    🔒 جميع الشكاوى تُعالج وفق إجراءات السرية والخصوصية المعتمدة.
-</p>
 
 {% endblock %}

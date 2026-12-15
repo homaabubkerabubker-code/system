@@ -1,0 +1,116 @@
+{% with current=request.resolver_match.url_name %}
+<aside class="app-sidebar" id="appSidebar">
+
+    <!-- الشعار -->
+    <div class="sidebar-brand">
+        {% include 'partials/logo.html' with logo_class='brand-logo brand-logo-sm' %}
+        <span class="brand-text">
+            <span class="brand-title">إدارة الشكاوى الذكي</span>
+            <span class="brand-sub">
+                {% if request.user.is_superuser or request.user.role == 'admin' %}
+                    لوحة المدير
+                {% else %}
+                    بوابة الموظف
+                {% endif %}
+            </span>
+        </span>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        {% if request.user.is_superuser or request.user.role == 'admin' %}
+
+            <!-- ===== روابط المدير ===== -->
+            <div class="sidebar-section-title">الإدارة والمتابعة</div>
+
+            <a href="{% url 'dashboard' %}"
+               class="sidebar-link {% if current == 'dashboard' %}active{% endif %}">
+                <span class="link-icon">📊</span>
+                <span>لوحة التحكم</span>
+            </a>
+
+            <a href="{% url 'admin:complaints_complaint_changelist' %}"
+               class="sidebar-link">
+                <span class="link-icon">🗂️</span>
+                <span>إدارة الشكاوى</span>
+            </a>
+
+            <a href="{% url 'reports' %}"
+               class="sidebar-link {% if current == 'reports' %}active{% endif %}">
+                <span class="link-icon">📈</span>
+                <span>التقارير والتصدير</span>
+            </a>
+
+            <a href="{% url 'survey_results' %}"
+               class="sidebar-link {% if current == 'survey_results' %}active{% endif %}">
+                <span class="link-icon">📝</span>
+                <span>نتائج الاستبيان</span>
+            </a>
+
+        {% else %}
+
+            <!-- ===== روابط الموظف ===== -->
+            <div class="sidebar-section-title">خدمات الموظف</div>
+
+            <a href="{% url 'my_complaints' %}"
+               class="sidebar-link {% if current == 'my_complaints' %}active{% endif %}">
+                <span class="link-icon">🏠</span>
+                <span>لوحة الموظف</span>
+            </a>
+
+            <a href="{% url 'submit_complaint' %}"
+               class="sidebar-link {% if current == 'submit_complaint' %}active{% endif %}">
+                <span class="link-icon">➕</span>
+                <span>تقديم شكوى جديدة</span>
+            </a>
+
+            <a href="{% url 'notifications' %}"
+               class="sidebar-link {% if current == 'notifications' %}active{% endif %}">
+                <span class="link-icon">🔔</span>
+                <span>الإشعارات</span>
+            </a>
+
+            <a href="{% url 'survey' %}"
+               class="sidebar-link {% if current == 'survey' %}active{% endif %}">
+                <span class="link-icon">⭐</span>
+                <span>استبيان تقييم النظام</span>
+            </a>
+
+        {% endif %}
+
+        <div class="sidebar-section-title">الحساب</div>
+
+        <a href="{% url 'profile' %}"
+           class="sidebar-link {% if current == 'profile' %}active{% endif %}">
+            <span class="link-icon">👤</span>
+            <span>معلومات الحساب</span>
+        </a>
+
+    </nav>
+
+    <!-- معلومات المستخدم + الخروج -->
+    <div class="sidebar-footer">
+        <div class="sidebar-user">
+            <span class="avatar-circle">{{ request.user.username|first|upper }}</span>
+            <span class="d-flex flex-column" style="min-width: 0;">
+                <span class="user-name">{{ request.user.get_full_name|default:request.user.username }}</span>
+                <span class="user-role">
+                    {% if request.user.is_superuser or request.user.role == 'admin' %}
+                        مدير النظام
+                    {% else %}
+                        موظف
+                    {% endif %}
+                </span>
+            </span>
+        </div>
+
+        <form action="{% url 'logout' %}" method="post" class="m-0">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-custom btn-sm-custom w-100">
+                تسجيل الخروج
+            </button>
+        </form>
+    </div>
+
+</aside>
+{% endwith %}

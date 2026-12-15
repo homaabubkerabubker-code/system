@@ -1,0 +1,27 @@
+<header class="public-header">
+    <div class="container d-flex align-items-center justify-content-between">
+
+        <a href="{% url 'home' %}" class="brand">
+            {% include 'partials/logo.html' %}
+            <span>
+                نظام إدارة الشكاوى الذكي
+            </span>
+        </a>
+
+        <div class="d-flex align-items-center gap-2">
+            {% if request.user.is_authenticated %}
+                {% if not request.user.is_superuser and request.user.role != 'admin' %}
+                    <a href="{% url 'my_complaints' %}" class="btn btn-primary-custom btn-sm-custom">لوحة الموظف</a>
+                {% endif %}
+
+                <form action="{% url 'logout' %}" method="post" class="d-inline m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-custom btn-sm-custom">تسجيل خروج</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-outline-custom btn-sm-custom">تسجيل الدخول</a>
+            {% endif %}
+        </div>
+
+    </div>
+</header>

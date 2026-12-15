@@ -1,0 +1,82 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}معلومات الحساب | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block content %}
+
+<div class="page-heading">
+    <h1>معلومات الحساب</h1>
+    <p>بياناتك الشخصية وطبيعة صلاحياتك داخل النظام.</p>
+</div>
+
+<div class="row g-4">
+
+    <!-- بطاقة الهوية -->
+    <div class="col-lg-4">
+        <div class="card-custom text-center p-4 h-100">
+            <div class="avatar-circle mx-auto mb-3" style="width:84px;height:84px;font-size:2rem;">
+                {{ request.user.username|first|upper }}
+            </div>
+            <h4 class="fw-bold mb-1">{{ request.user.get_full_name|default:request.user.username }}</h4>
+            <p class="mb-2" style="color: var(--text-muted);">@{{ request.user.username }}</p>
+
+            {% if request.user.is_superuser or request.user.role == 'admin' %}
+                <span class="badge-soft badge-category">مدير النظام</span>
+            {% else %}
+                <span class="badge-soft badge-status-resolved">موظف</span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- تفاصيل الحساب -->
+    <div class="col-lg-8">
+        <div class="card-custom h-100">
+            <div class="card-head"><h5>تفاصيل الحساب</h5></div>
+            <div class="card-body-custom">
+
+                <div class="info-row">
+                    <span class="info-label">الاسم الكامل</span>
+                    <span class="info-value">{{ request.user.get_full_name|default:"غير محدد" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">اسم المستخدم</span>
+                    <span class="info-value">{{ request.user.username|default:"غير محدد" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">البريد الإلكتروني</span>
+                    <span class="info-value">{{ request.user.email|default:"غير متوفر" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">الدور في النظام</span>
+                    <span class="info-value">
+                        {% if request.user.is_superuser %}مدير عام{% else %}{{ request.user.get_role_display|default:"غير محدد" }}{% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">القسم</span>
+                    <span class="info-value">{{ request.user.department|default:"غير محدد" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">تاريخ الانضمام</span>
+                    <span class="info-value">{{ request.user.date_joined|date:"Y-m-d"|default:"غير متوفر" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">آخر تسجيل دخول</span>
+                    <span class="info-value">{{ request.user.last_login|date:"Y-m-d H:i"|default:"غير متوفر" }}</span>
+                </div>
+
+                <div class="d-grid gap-2 mt-3">
+                    {% if request.user.is_superuser or request.user.role == 'admin' %}
+                        <a href="{% url 'dashboard' %}" class="btn btn-primary-custom">الذهاب إلى لوحة التحكم</a>
+                    {% else %}
+                        <a href="{% url 'my_complaints' %}" class="btn btn-primary-custom">الذهاب إلى لوحة الموظف</a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

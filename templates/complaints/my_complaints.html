@@ -1,395 +1,147 @@
-{% extends 'base.html' %}
+{% extends 'layouts/dashboard.html' %}
+{% load complaint_extras %}
 
-{% block title %}
-شكاوى الموظف | نظام إدارة الشكاوى الذكي
-{% endblock %}
+{% block title %}لوحة الموظف | نظام إدارة الشكاوى الذكي{% endblock %}
 
 {% block content %}
 
-<style>
+<!-- الترحيب -->
+<div class="page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1>مرحباً، {{ request.user.get_full_name|default:request.user.username }} 👋</h1>
+        <p>هذه لوحتك الشخصية لمتابعة الشكاوى المقدّمة ونتائج معالجتها.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'submit_complaint' %}" class="btn btn-primary-custom">➕ تقديم شكوى جديدة</a>
+        <a href="{% url 'survey' %}" class="btn btn-outline-custom">⭐ تقييم النظام</a>
+    </div>
+</div>
 
-/* قسم الإشعارات */
-.notify-banner {
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-light);
-    border-radius: 16px;
-    padding: 18px 22px;
-    margin-bottom: 26px;
-}
+<!-- بطاقات الملخص -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">{{ complaints|length }}</div>
+            <div class="stat-label">إجمالي شكاواي</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-warning">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">{{ complaints|length_pending }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-info">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">🛠️</div>
+            <div class="stat-value">{{ complaints|length_processing }}</div>
+            <div class="stat-label">قيد المعالجة</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="stat-card stat-success">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">✓</div>
+            <div class="stat-value">{{ complaints|length_resolved }}</div>
+            <div class="stat-label">تم الحل</div>
+        </div>
+    </div>
+</div>
 
-.notify-banner h5 {
-    color: var(--primary-hover);
-    font-weight: 800;
-    margin-bottom: 10px;
-}
-
-.notify-banner ul {
-    padding-right: 18px;
-    margin-bottom: 0;
-}
-
-.notify-banner li {
-    color: var(--text-dark);
-    margin-bottom: 4px;
-}
-
-/* ترويسة الصفحة */
-.page-header {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 26px 28px;
-    margin-bottom: 26px;
-    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
-}
-
-.complaints-title {
-    color: var(--text-dark);
-    font-weight: 800;
-    margin-bottom: 8px;
-}
-
-.complaints-subtitle {
-    color: var(--text-muted);
-    font-size: 15px;
-    margin-bottom: 0;
-}
-
-/* أزرار الترويسة */
-.btn-new-complaint {
-    background: var(--primary);
-    color: #FFFFFF;
-    border: 1px solid var(--primary);
-    border-radius: 30px;
-    padding: 11px 22px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: 0.25s;
-}
-
-.btn-new-complaint:hover {
-    background: var(--primary-hover);
-    color: #FFFFFF;
-    border-color: var(--primary-hover);
-    box-shadow: 0 8px 18px rgba(91, 174, 136, 0.3);
-}
-
-.btn-survey {
-    background: #FFFFFF;
-    color: var(--primary-hover);
-    border: 1.5px solid var(--primary);
-    border-radius: 30px;
-    padding: 11px 22px;
-    font-weight: 700;
-    text-decoration: none;
-    transition: 0.25s;
-}
-
-.btn-survey:hover {
-    background: var(--primary);
-    color: #FFFFFF;
-}
-
-/* شريط الملخص */
-.summary-strip {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 30px;
-}
-
-.summary-chip {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 14px 22px;
-    min-width: 150px;
-    box-shadow: 0 4px 14px rgba(46, 91, 74, 0.04);
-}
-
-.summary-chip .chip-label {
-    display: block;
-    color: var(--text-muted);
-    font-size: 13px;
-    font-weight: 700;
-    margin-bottom: 4px;
-}
-
-.summary-chip .chip-value {
-    font-size: 1.6rem;
-    font-weight: 800;
-    color: var(--primary-hover);
-}
-
-.chip-value.pending-value {
-    color: var(--warning);
-}
-
-.chip-value.progress-value {
-    color: var(--info);
-}
-
-.chip-value.resolved-value {
-    color: var(--success);
-}
-
-/* عنوان قائمة الشكاوى */
-.list-title {
-    color: var(--text-dark);
-    font-weight: 800;
-    margin-bottom: 6px;
-}
-
-/* بطاقة الشكوى */
-.complaint-card {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 24px;
-    margin-bottom: 18px;
-    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
-    transition: all 0.3s ease;
-}
-
-.complaint-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px rgba(46, 91, 74, 0.09);
-    border-color: #CDE7DA;
-}
-
-.complaint-card h5 {
-    color: var(--text-dark);
-    font-weight: 800;
-    margin-bottom: 14px;
-}
-
-/* محتوى الشكوى */
-.complaint-content {
-    color: #47594F;
-    line-height: 2;
-    margin-bottom: 18px;
-    white-space: pre-wrap;
-}
-
-/* التاريخ */
-.complaint-date {
-    color: var(--text-muted);
-    font-size: 13px;
-}
-
-/* رسالة عدم وجود شكاوى */
-.empty-message {
-    background: #FFFFFF;
-    border: 1px dashed #BFE0D0;
-    border-radius: 18px;
-    padding: 45px 20px;
-    text-align: center;
-    color: var(--text-muted);
-}
-
-.empty-icon {
-    font-size: 42px;
-    margin-bottom: 14px;
-}
-
-@media (max-width: 768px) {
-    .page-header {
-        padding: 20px;
-    }
-
-    .header-actions {
-        margin-top: 20px;
-    }
-
-    .header-actions a {
-        width: 100%;
-        text-align: center;
-    }
-}
-
-</style>
-
-
-<!-- قسم الإشعارات -->
-
+<!-- الإشعارات والردود الجديدة -->
 {% if notifications %}
-<div class="notify-banner">
-
-    <h5>🔔 لديك إشعارات جديدة!</h5>
-
-    <ul>
+<div class="card-custom mb-4">
+    <div class="card-head">
+        <h5>🔔 إشعارات وردود جديدة من الإدارة</h5>
+        <a href="{% url 'notifications' %}" class="btn btn-soft-custom btn-sm-custom">عرض الكل</a>
+    </div>
+    <div class="card-body-custom pt-0">
         {% for note in notifications %}
-            <li>
-                {{ note.message }}
-                <small class="text-muted">({{ note.created_at|date:"Y-m-d H:i" }})</small>
-            </li>
+            <div class="d-flex justify-content-between align-items-start gap-3 py-3 border-bottom">
+                <div>
+                    <div class="fw-bold" style="color: var(--text-dark); font-size: 0.92rem;">{{ note.message }}</div>
+                    <small style="color: var(--text-faint);">{{ note.created_at|date:"Y-m-d H:i" }}</small>
+                </div>
+                {% if note.complaint %}
+                    <a href="{% url 'complaint_detail' note.complaint.id %}" class="btn btn-soft-custom btn-sm-custom">تفاصيل الشكوى</a>
+                {% endif %}
+            </div>
         {% endfor %}
-    </ul>
-
+    </div>
 </div>
 {% endif %}
 
-
-<!-- ترويسة الصفحة وأزرار الموظف -->
-
-<div class="page-header">
-
-    <div class="row align-items-center">
-
-        <div class="col-md-6">
-
-            <h3 class="complaints-title">
-                لوحة تحكم الموظف
-            </h3>
-
-            <p class="complaints-subtitle">
-                متابعة الشكاوى السابقة ومعرفة حالتها وتفاصيلها.
-            </p>
-
-        </div>
-
-        <div class="col-md-6">
-
-            <div class="header-actions d-flex flex-wrap gap-2 justify-content-md-end">
-
-                <a href="{% url 'submit_complaint' %}"
-                   class="btn-new-complaint">
-
-                    + تقديم شكوى جديدة
-
-                </a>
-
-                <a href="{% url 'survey' %}"
-                   class="btn-survey">
-
-                    ★ تقييم النظام
-
-                </a>
-
-            </div>
-
-        </div>
-
+<!-- قائمة الشكاوى -->
+<div class="card-custom">
+    <div class="card-head">
+        <h5>شكاواي السابقة</h5>
+        <span class="badge-soft badge-category">{{ complaints|length }} شكوى</span>
     </div>
 
+    {% if complaints %}
+    <div class="table-wrap m-3">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>عنوان الشكوى</th>
+                    <th>التصنيف</th>
+                    <th>الأولوية</th>
+                    <th>الحالة</th>
+                    <th>تاريخ التقديم</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for complaint in complaints %}
+                <tr>
+                    <td class="fw-bold" style="color: var(--text-muted);">{{ complaint.id }}</td>
+                    <td style="text-align: start;">{{ complaint.title|default:"غير محدد" }}</td>
+                    <td><span class="badge-soft badge-category">{{ complaint.category|default:"غير محدد" }}</span></td>
+                    <td>
+                        {% if complaint.priority == 'high' %}
+                            <span class="badge-soft badge-priority-high">{{ complaint.get_priority_display }}</span>
+                        {% elif complaint.priority == 'medium' %}
+                            <span class="badge-soft badge-priority-medium">{{ complaint.get_priority_display }}</span>
+                        {% else %}
+                            <span class="badge-soft badge-priority-low">{{ complaint.get_priority_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if complaint.status == 'pending' %}
+                            <span class="badge-soft badge-status-pending">{{ complaint.get_status_display }}</span>
+                        {% elif complaint.status == 'in_progress' %}
+                            <span class="badge-soft badge-status-progress">{{ complaint.get_status_display }}</span>
+                        {% elif complaint.status == 'resolved' %}
+                            <span class="badge-soft badge-status-resolved">{{ complaint.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge-soft badge-status-closed">{{ complaint.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--text-muted);">{{ complaint.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'complaint_detail' complaint.id %}" class="btn btn-soft-custom btn-sm-custom">
+                            عرض
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state m-3">
+        <div class="empty-icon">📋</div>
+        <h5 class="fw-bold" style="color: var(--primary);">لا توجد شكاوى سابقة</h5>
+        <p class="mb-3">لم تقم بتقديم أي شكوى حتى الآن.</p>
+        <a href="{% url 'submit_complaint' %}" class="btn btn-primary-custom">تقديم شكوى جديدة</a>
+    </div>
+    {% endif %}
 </div>
-
-
-<!-- ملخص سريع للشكاوى -->
-
-<div class="summary-strip">
-
-    <div class="summary-chip">
-        <span class="chip-label">إجمالي شكواي</span>
-        <span class="chip-value">{{ complaints|length }}</span>
-    </div>
-
-    {% regroup complaints by status as status_groups %}
-    {% for group in status_groups %}
-
-        <div class="summary-chip">
-            <span class="chip-label">
-                {% if group.grouper == 'pending' %}قيد الانتظار
-                {% elif group.grouper == 'in_progress' %}قيد المعالجة
-                {% elif group.grouper == 'resolved' %}تم الحل
-                {% else %}مغلق{% endif %}
-            </span>
-            <span class="chip-value {% if group.grouper == 'pending' %}pending-value{% elif group.grouper == 'in_progress' %}progress-value{% elif group.grouper == 'resolved' %}resolved-value{% endif %}">
-                {{ group.list|length }}
-            </span>
-        </div>
-
-    {% endfor %}
-
-</div>
-
-
-<!-- عنوان قائمة الشكاوى -->
-
-<div class="mb-4">
-
-    <h5 class="list-title">
-        شكاواي السابقة
-    </h5>
-
-    <p class="text-muted small mb-0">
-        يمكنك الاطلاع على تفاصيل الشكاوى التي قمت بتقديمها.
-    </p>
-
-</div>
-
-
-<!-- عرض الشكاوى -->
-
-{% for complaint in complaints %}
-
-    <div class="complaint-card">
-
-        <h5>
-            {{ complaint.title }}
-        </h5>
-
-        <p class="complaint-content">
-            {{ complaint.decrypted_content }}
-        </p>
-
-        <div class="d-flex flex-wrap gap-2 mb-3">
-
-            <span class="soft-badge bg-light-custom text-primary-custom">
-                التصنيف: {{ complaint.category }}
-            </span>
-
-            <span class="soft-badge
-                {% if complaint.priority == 'high' %}badge-priority-high
-                {% elif complaint.priority == 'low' %}badge-priority-low
-                {% else %}badge-priority-medium{% endif %}">
-                الأولوية: {{ complaint.get_priority_display }}
-            </span>
-
-            <span class="soft-badge
-                {% if complaint.status == 'pending' %}badge-status-pending
-                {% elif complaint.status == 'in_progress' %}badge-status-progress
-                {% elif complaint.status == 'resolved' %}badge-status-resolved
-                {% else %}badge-status-closed{% endif %}">
-                الحالة: {{ complaint.get_status_display }}
-            </span>
-
-        </div>
-
-        <div class="complaint-date">
-
-            تاريخ تقديم الشكوى:
-            {{ complaint.created_at|date:"Y-m-d" }}
-
-        </div>
-
-    </div>
-
-{% empty %}
-
-    <div class="empty-message">
-
-        <div class="empty-icon">
-            📋
-        </div>
-
-        <h5 class="fw-bold" style="color: var(--primary-hover);">
-            لا توجد شكاوى سابقة
-        </h5>
-
-        <p class="mb-3">
-            لم تقم بتقديم أي شكوى حتى الآن.
-        </p>
-
-        <a href="{% url 'submit_complaint' %}"
-           class="btn-new-complaint">
-
-            تقديم شكوى جديدة
-
-        </a>
-
-    </div>
-
-{% endfor %}
 
 {% endblock %}

@@ -1,422 +1,181 @@
-{% extends 'base.html' %}
+{% extends 'layouts/dashboard.html' %}
+{% load complaint_extras %}
 
-{% block title %}
-لوحة تحكم الإدارة
-{% endblock %}
+{% block title %}لوحة تحكم الإدارة | نظام إدارة الشكاوى الذكي{% endblock %}
 
 {% block content %}
 
-<style>
-
-/* ترويسة الصفحة */
-.page-header {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 26px 28px;
-    margin-bottom: 30px;
-    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
-}
-
-.dashboard-title {
-    color: var(--text-dark);
-    font-weight: 800;
-    margin-bottom: 8px;
-}
-
-.dashboard-subtitle {
-    color: var(--text-muted);
-    font-size: 15px;
-    margin-bottom: 0;
-}
-
-/* بطاقات الإحصائيات */
-.stat-card {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 24px 22px;
-    height: 100%;
-    transition: all 0.3s ease;
-    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
-}
-
-.stat-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 14px 30px rgba(46, 91, 74, 0.09);
-}
-
-.stat-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 6px;
-}
-
-/* أيقونة الإحصائية */
-.stat-icon {
-    width: 46px;
-    height: 46px;
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.4rem;
-}
-
-.icon-total {
-    background: var(--primary-light);
-    color: var(--primary-hover);
-}
-
-.icon-pending {
-    background: var(--warning-light);
-    color: var(--warning);
-}
-
-.icon-resolved {
-    background: var(--success-light);
-    color: var(--success);
-}
-
-/* الرقم */
-.stat-number {
-    font-size: 34px;
-    font-weight: 800;
-    line-height: 1.2;
-    margin: 4px 0 2px;
-}
-
-/* عنوان البطاقة */
-.stat-label {
-    color: var(--text-muted);
-    font-weight: 700;
-    font-size: 14px;
-}
-
-.total-number {
-    color: var(--primary-hover);
-}
-
-.pending-number {
-    color: var(--warning);
-}
-
-.resolved-number {
-    color: var(--success);
-}
-
-/* شريط التقدم الزخرفي */
-.stat-bar {
-    height: 6px;
-    background: #EDF3F0;
-    border-radius: 30px;
-    margin-top: 16px;
-    overflow: hidden;
-}
-
-.stat-bar span {
-    display: block;
-    height: 100%;
-    border-radius: 30px;
-}
-
-.bar-total {
-    background: var(--primary);
-}
-
-.bar-pending {
-    background: var(--warning);
-}
-
-.bar-resolved {
-    background: var(--success);
-}
-
-/* الحقوق */
-.copy-icon {
-    font-size: 1.15rem;
-    color: var(--primary);
-}
-
-/* بطاقات الأقسام */
-.section-card {
-    background: #FFFFFF;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 26px;
-    box-shadow: 0 6px 20px rgba(46, 91, 74, 0.045);
-}
-
-.section-title {
-    color: var(--text-dark);
-    font-weight: 800;
-    margin-bottom: 20px;
-}
-
-/* بطاقة القسم */
-.category-chip {
-    background: var(--primary-soft);
-    border: 1px solid var(--primary-light);
-    border-radius: 16px;
-    padding: 18px 22px;
-    text-align: center;
-    min-width: 190px;
-    flex: 1 1 190px;
-    max-width: 240px;
-    transition: all 0.25s ease;
-}
-
-.category-chip:hover {
-    background: var(--white);
-    border-color: #CDE7DA;
-    box-shadow: 0 10px 24px rgba(46, 91, 74, 0.08);
-}
-
-.category-chip h6 {
-    color: var(--text-dark);
-    font-weight: 700;
-    margin-bottom: 6px;
-}
-
-.category-count {
-    color: var(--primary-hover);
-    font-weight: 800;
-    font-size: 1.6rem;
-    margin-bottom: 0;
-}
-
-.category-count small {
-    color: var(--text-muted);
-    font-size: 0.8rem;
-    font-weight: 600;
-}
-
-/* عنوان القسم مع شارة */
-.count-pill {
-    background: var(--primary-light);
-    color: var(--primary-hover);
-    border-radius: 30px;
-    padding: 7px 16px;
-    font-weight: 700;
-    font-size: 0.9rem;
-}
-
-/* الجدول */
-.table-custom thead th {
-    background: var(--primary-soft);
-    color: var(--primary-hover);
-    border-bottom: 1px solid var(--border);
-    padding: 14px 10px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    white-space: nowrap;
-}
-
-.table-custom tbody td {
-    padding: 13px 10px;
-    vertical-align: middle;
-    color: var(--text-dark);
-    border-bottom: 1px solid #F0F5F2;
-}
-
-.table-custom tbody tr:hover {
-    background: var(--primary-soft);
-}
-
-</style>
-
-
-<!-- ترويسة لوحة التحكم -->
-
-<div class="page-header">
-
-    <div class="row align-items-center g-3">
-
-        <div class="col-md-7">
-
-            <h2 class="dashboard-title">
-                لوحة تحكم الإدارة
-            </h2>
-
-            <p class="dashboard-subtitle">
-                مرحباً بك في لوحة الإدارة، يمكنك متابعة الشكاوى
-                ومراجعة الإحصائيات وإدارة عمليات النظام.
-            </p>
-
-        </div>
-
-        <div class="col-md-5">
-
-            <div class="d-flex flex-wrap gap-2 justify-content-md-end">
-
-                <a href="/admin/complaints/complaint/"
-                   class="btn btn-custom">
-                    إدارة الشكاوى
-                </a>
-
-                <a href="{% url 'export_excel' %}"
-                   class="btn btn-outline-custom">
-                    تصدير إلى Excel
-                </a>
-
-            </div>
-
-        </div>
-
+<!-- الترويسة -->
+<div class="page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1>لوحة تحكم الإدارة</h1>
+        <p>نظرة شاملة على الشكاوى والإحصائيات ونتائج التصنيف الآلي.</p>
     </div>
-
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin:complaints_complaint_changelist' %}" class="btn btn-primary-custom">🗂️ إدارة الشكاوى</a>
+        <a href="{% url 'reports' %}" class="btn btn-outline-custom">📈 التقارير</a>
+    </div>
 </div>
 
-
-<!-- بطاقات الإحصائيات -->
-
-<div class="row g-4 mb-4">
-
-    <!-- إجمالي الشكاوى -->
-
-    <div class="col-md-4">
-
-        <div class="stat-card">
-
-            <div class="stat-top">
-                <span class="stat-label">إجمالي الشكاوى</span>
-                <span class="stat-icon icon-total">📋</span>
-            </div>
-
-            <div class="stat-number total-number">
-                {{ total }}
-            </div>
-
-            <small class="text-muted">
-                جميع الشكاوى المسجلة في النظام
-            </small>
-
-            <div class="stat-bar">
-                <span class="bar-total" style="width: 100%;"></span>
-            </div>
-
-        </div>
-
+<!-- تنبيهات الشكاوى الجديدة والمتأخرة -->
+{% if new_complaints_count > 0 or delayed_complaints_count > 0 %}
+<div class="alert-custom alert-warning-custom mb-4">
+    <span class="alert-symbol">🔔</span>
+    <div class="flex-grow-1">
+        <div class="fw-bold mb-1">لديك تنبيهات جديدة!</div>
+        <ul class="mb-0 ps-3">
+            {% if new_complaints_count > 0 %}
+                <li>يوجد <strong>{{ new_complaints_count }}</strong> شكوى جديدة (قيد الانتظار) بحاجة إلى مراجعة.</li>
+            {% endif %}
+            {% if delayed_complaints_count > 0 %}
+                <li>تحذير: يوجد <strong>{{ delayed_complaints_count }}</strong> شكوى مضى عليها أكثر من {{ days_to_warn }} أيام ولم يتم حلها بعد.</li>
+            {% endif %}
+        </ul>
     </div>
+    <a href="{% url 'complaint_list' %}?status=pending" class="btn btn-primary-custom btn-sm-custom align-self-center">مراجعة الآن</a>
+</div>
+{% endif %}
 
-
-    <!-- الشكاوى قيد الانتظار -->
-
-    <div class="col-md-4">
-
-        <div class="stat-card">
-
-            <div class="stat-top">
-                <span class="stat-label">قيد الانتظار</span>
-                <span class="stat-icon icon-pending">⏳</span>
-            </div>
-
-            <div class="stat-number pending-number">
-                {{ pending }}
-            </div>
-
-            <small class="text-muted">
-                الشكاوى التي تنتظر المعالجة
-            </small>
-
-            <div class="stat-bar">
-                <span class="bar-pending"
-                      style="width: {% if total %}{% widthratio pending total 100 %}{% else %}0{% endif %}%;"></span>
-            </div>
-
-        </div>
-
+<!-- البطاقات الإحصائية الأساسية -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'complaint_list' %}" class="stat-card">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">📋</div>
+            <div class="stat-value">{{ total }}</div>
+            <div class="stat-label">إجمالي الشكاوى</div>
+        </a>
     </div>
-
-
-    <!-- الشكاوى التي تم حلها -->
-
-    <div class="col-md-4">
-
-        <div class="stat-card">
-
-            <div class="stat-top">
-                <span class="stat-label">تم الحل</span>
-                <span class="stat-icon icon-resolved">✓</span>
-            </div>
-
-            <div class="stat-number resolved-number">
-                {{ resolved }}
-            </div>
-
-            <small class="text-muted">
-                الشكاوى التي تمت معالجتها
-            </small>
-
-            <div class="stat-bar">
-                <span class="bar-resolved"
-                      style="width: {% if total %}{% widthratio resolved total 100 %}{% else %}0{% endif %}%;"></span>
-            </div>
-
-        </div>
-
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'complaint_list' %}?status=pending" class="stat-card stat-warning">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">{{ pending }}</div>
+            <div class="stat-label">قيد الانتظار</div>
+        </a>
     </div>
-
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'complaint_list' %}?status=in_progress" class="stat-card stat-info">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">🛠️</div>
+            <div class="stat-value">{{ in_progress }}</div>
+            <div class="stat-label">قيد المعالجة</div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a href="{% url 'complaint_list' %}?status=resolved" class="stat-card stat-success">
+            <span class="stat-accent"></span>
+            <div class="stat-icon">✓</div>
+            <div class="stat-value">{{ resolved }}</div>
+            <div class="stat-label">تم الحل</div>
+        </a>
+    </div>
 </div>
 
-
-<!-- قسم: أين تتركز الشكاوى؟ -->
-
-<div class="section-card mb-4">
-
-    <h5 class="section-title">
-        📊 أكثر الأقسام التي تتركز فيها الشكاوى
-    </h5>
-
-    <div class="d-flex flex-wrap gap-3">
-
-        {% for cat in top_categories %}
-
-            <div class="category-chip">
-
-                <h6>{{ cat.category }}</h6>
-
-                <p class="category-count">
-                    {{ cat.total }}
-                    <small>شكوى</small>
-                </p>
-
+<!-- أكثر الأقسام التي تتركز فيها الشكاوى -->
+<div class="card-custom mb-4">
+    <div class="card-head"><h5>📊 أكثر الأقسام التي تتركز فيها الشكاوى</h5></div>
+    <div class="card-body-custom">
+        {% if top_categories %}
+            <div class="row g-3">
+                {% for cat in top_categories %}
+                    <div class="col-6 col-md-4">
+                        <a href="{% url 'complaint_list' %}?category={{ cat.category }}" class="text-decoration-none">
+                            <div class="text-center p-3 h-100" style="background-color: var(--primary-soft); border-radius: var(--radius);">
+                                <div class="fw-bold mb-1" style="font-size: 0.9rem;">{{ cat.category|default:"غير محدد" }}</div>
+                                <div style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">{{ cat.total }}</div>
+                                <small style="color: var(--text-faint);">شكوى</small>
+                            </div>
+                        </a>
+                    </div>
+                {% endfor %}
             </div>
-
-        {% empty %}
-
-            <p class="text-muted mb-0">لا توجد بيانات كافية لعرض الأقسام.</p>
-
-        {% endfor %}
-
+        {% else %}
+            <p class="mb-0" style="color: var(--text-muted);">لا توجد بيانات تصنيف متوفرة.</p>
+        {% endif %}
     </div>
-
 </div>
 
+<!-- أحدث الشكاوى -->
+<div class="card-custom mb-4">
+    <div class="card-head">
+        <h5>أحدث الشكاوى</h5>
+        <a href="{% url 'complaint_list' %}" class="btn btn-soft-custom btn-sm-custom">عرض الكل</a>
+    </div>
 
-<!-- قسم عرض نتائج الاستبيان -->
+    {% recent_complaints 6 as recent %}
+    {% if recent %}
+    <div class="table-wrap m-3">
+        <table class="table-custom">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>العنوان</th>
+                    <th>التصنيف</th>
+                    <th>الأولوية</th>
+                    <th>الحالة</th>
+                    <th>مجهولة</th>
+                    <th>التاريخ</th>
+                    <th>إجراء</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in recent %}
+                <tr>
+                    <td class="fw-bold" style="color: var(--text-muted);">{{ c.id }}</td>
+                    <td style="text-align: start;">{{ c.title|default:"غير محدد" }}</td>
+                    <td><span class="badge-soft badge-category">{{ c.category|default:"غير محدد" }}</span></td>
+                    <td>
+                        {% if c.priority == 'high' %}
+                            <span class="badge-soft badge-priority-high">{{ c.get_priority_display }}</span>
+                        {% elif c.priority == 'medium' %}
+                            <span class="badge-soft badge-priority-medium">{{ c.get_priority_display }}</span>
+                        {% else %}
+                            <span class="badge-soft badge-priority-low">{{ c.get_priority_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if c.status == 'pending' %}
+                            <span class="badge-soft badge-status-pending">{{ c.get_status_display }}</span>
+                        {% elif c.status == 'in_progress' %}
+                            <span class="badge-soft badge-status-progress">{{ c.get_status_display }}</span>
+                        {% elif c.status == 'resolved' %}
+                            <span class="badge-soft badge-status-resolved">{{ c.get_status_display }}</span>
+                        {% else %}
+                            <span class="badge-soft badge-status-closed">{{ c.get_status_display }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{% if c.is_anonymous %}<span class="badge-soft badge-anon">مجهولة</span>{% else %}—{% endif %}</td>
+                    <td style="color: var(--text-muted);">{{ c.created_at|date:"Y-m-d" }}</td>
+                    <td>
+                        <a href="{% url 'complaint_detail' c.id %}" class="btn btn-soft-custom btn-sm-custom">عرض</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state m-3">
+        <div class="empty-icon">📋</div>
+        <p class="mb-0">لا توجد شكاوى مسجلة حتى الآن.</p>
+    </div>
+    {% endif %}
+</div>
 
-<div class="section-card">
-
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-
-        <h5 class="section-title mb-0">
-            آخر تقييمات الموظفين (الاستبيان)
-        </h5>
-
-        <span class="count-pill">
-            إجمالي التقييمات: {{ total_surveys }}
-        </span>
-
+<!-- آخر تقييمات الموظفين (الاستبيان) -->
+<div class="card-custom">
+    <div class="card-head">
+        <h5>آخر تقييمات الموظفين (الاستبيان)</h5>
+        <div class="d-flex align-items-center gap-2">
+            <span class="badge-soft badge-category">إجمالي التقييمات: {{ total_surveys }}</span>
+            <a href="{% url 'survey_results' %}" class="btn btn-soft-custom btn-sm-custom">عرض الكل</a>
+        </div>
     </div>
 
     {% if surveys %}
-
-    <div class="table-responsive rounded-4 border overflow-hidden">
-
-        <table class="table table-custom text-center align-middle mb-0">
-
+    <div class="table-wrap m-3">
+        <table class="table-custom">
             <thead>
                 <tr>
                     <th>#</th>
@@ -428,37 +187,27 @@
                     <th>التاريخ</th>
                 </tr>
             </thead>
-
             <tbody>
                 {% for s in surveys %}
                 <tr>
-                    <td class="fw-bold text-muted">{{ s.id }}</td>
+                    <td class="fw-bold" style="color: var(--text-muted);">{{ s.id }}</td>
                     <td>{{ s.get_q1_procedural_display }}</td>
                     <td>{{ s.get_q2_procedural_display }}</td>
                     <td>{{ s.get_q3_interactional_display }}</td>
                     <td>{{ s.get_q4_system_display }}</td>
-                    <td>
-                        <span class="soft-badge badge-status-resolved">
-                            {{ s.get_q5_satisfaction_display }}
-                        </span>
-                    </td>
-                    <td class="text-muted small">{{ s.created_at|date:"Y-m-d" }}</td>
+                    <td><span class="badge-soft badge-status-resolved">{{ s.get_q5_satisfaction_display }}</span></td>
+                    <td style="color: var(--text-muted);">{{ s.created_at|date:"Y-m-d" }}</td>
                 </tr>
                 {% endfor %}
             </tbody>
-
         </table>
-
     </div>
-
     {% else %}
-
-    <div class="alert alert-light text-center mb-0 border rounded-4">
-        لا توجد تقييمات مسجلة حتى الآن.
+    <div class="empty-state m-3">
+        <div class="empty-icon">📝</div>
+        <p class="mb-0">لا توجد تقييمات مسجلة حتى الآن.</p>
     </div>
-
     {% endif %}
-
 </div>
 
 {% endblock %}

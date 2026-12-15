@@ -17,8 +17,8 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.contrib.auth import views as auth_views
-from complaints import views as complaint_views
-from django.views.generic import TemplateView
+from accounts.views import PortalLoginView
+from django.views.generic import TemplateView, RedirectView
 
 urlpatterns = [
 
@@ -31,10 +31,22 @@ path('', TemplateView.as_view(template_name='index.html'), name='home'),
     # تسجيل الدخول والخروج
     path(
         'login/',
-        auth_views.LoginView.as_view(
-            template_name='registration/login.html'
-        ),
+        RedirectView.as_view(pattern_name='home', permanent=False),
         name='login'
+    ),
+
+    # بوابة الموظف (تسمح بدخول الموظفين فقط)
+    path(
+        'login/employee/',
+        PortalLoginView.as_view(portal='employee'),
+        name='login_employee'
+    ),
+
+    # بوابة المدير (تسمح بدخول المديرين فقط)
+    path(
+        'login/manager/',
+        PortalLoginView.as_view(portal='manager'),
+        name='login_manager'
     ),
 
     path(

@@ -1,0 +1,36 @@
+{% comment %}
+   شعار نظام إدارة الشكاوى الذكي
+   التصميم: درع يرمز للحماية والسرية، بداخله فقاعة حوار (الشكوى) مع علامة صح (المعالجة).
+   يُستخدم في القائمة الجانبية والهيدر العام وصفحة الدخول.
+   يمكن تمرير حجم مخصّص عبر متغيّر class من الصفحة المستدعية.
+{% endcomment %}
+<svg class="{{ logo_class|default:'brand-logo' }}"
+     viewBox="0 0 48 48"
+     xmlns="http://www.w3.org/2000/svg"
+     role="img"
+     aria-label="شعار نظام إدارة الشكاوى الذكي">
+    <defs>
+        <linearGradient id="logoGrad" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stop-color="#2F4A7A"/>
+            <stop offset="1" stop-color="#16243F"/>
+        </linearGradient>
+    </defs>
+
+    <!-- البطاقة الخلفية المستديرة -->
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#logoGrad)"/>
+
+    <!-- الدرع -->
+    <path d="M24 8.5 L35 12.6 V21 c0 7 -4.8 12.6 -11 15 -6.2 -2.4 -11 -8 -11 -15 v-8.4 Z"
+          fill="#FFFFFF" fill-opacity="0.16"
+          stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+
+    <!-- فقاعة الحوار -->
+    <path d="M18.5 16.5 h11 a3.2 3.2 0 0 1 3.2 3.2 v3.2 a3.2 3.2 0 0 1 -3.2 3.2 h-6
+             l-3.6 3 v-3 h-1.4 a3.2 3.2 0 0 1 -3.2 -3.2 v-3.2 a3.2 3.2 0 0 1 3.2 -3.2 Z"
+          fill="#FFFFFF"/>
+
+    <!-- علامة الصح -->
+    <path d="M20.6 21.3 l2.3 2.3 l4.6 -5"
+          fill="none" stroke="#16243F" stroke-width="2.4"
+          stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

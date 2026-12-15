@@ -1,0 +1,129 @@
+{% extends 'layouts/dashboard.html' %}
+
+{% block title %}تفاصيل الشكوى #{{ complaint.id }} | نظام إدارة الشكاوى الذكي{% endblock %}
+
+{% block content %}
+
+{% if request.user.is_superuser or request.user.role == 'admin' %}
+    <div class="breadcrumb-custom"><a href="{% url 'dashboard' %}">لوحة المدير</a> / تفاصيل الشكوى</div>
+{% else %}
+    <div class="breadcrumb-custom"><a href="{% url 'my_complaints' %}">لوحة الموظف</a> / تفاصيل الشكوى</div>
+{% endif %}
+
+<div class="page-heading d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <h1>الشكوى رقم #{{ complaint.id }}</h1>
+        <p>{{ complaint.title|default:"غير محدد" }}</p>
+    </div>
+    <div class="chip-list">
+        {% if complaint.is_anonymous %}
+            <span class="badge-soft badge-anon">🔒 شكوى مجهولة</span>
+        {% endif %}
+        {% if complaint.status == 'pending' %}
+            <span class="badge-soft badge-status-pending">{{ complaint.get_status_display }}</span>
+        {% elif complaint.status == 'in_progress' %}
+            <span class="badge-soft badge-status-progress">{{ complaint.get_status_display }}</span>
+        {% elif complaint.status == 'resolved' %}
+            <span class="badge-soft badge-status-resolved">{{ complaint.get_status_display }}</span>
+        {% else %}
+            <span class="badge-soft badge-status-closed">{{ complaint.get_status_display }}</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+
+    <!-- العمود الرئيسي -->
+    <div class="col-lg-8">
+
+        <div class="card-custom mb-4">
+            <div class="card-head"><h5>نص الشكوى</h5></div>
+            <div class="card-body-custom">
+                {% if complaint.is_anonymous and not user_can_view_content %}
+                    <div class="locked-note">
+                        🔒 نص هذه الشكوى مشفّر، ولا يُعرض إلا للمدير المصرّح له وفق آلية الصلاحيات المعتمدة.
+                    </div>
+                {% else %}
+                    <div class="complaint-text">{{ complaint.decrypted_content|default:"غير متوفر" }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card-custom">
+            <div class="card-head"><h5>سجل الإشعارات والردود</h5></div>
+            <div class="card-body-custom">
+                {% if related_notifications %}
+                    {% for note in related_notifications %}
+                        <div class="d-flex gap-3 py-3 border-bottom">
+                            <span class="avatar-circle" style="width:36px;height:36px;flex-basis:36px;font-size:0.9rem;">🔔</span>
+                            <div>
+                                <div class="fw-bold" style="font-size: 0.92rem;">{{ note.message }}</div>
+                                <small style="color: var(--text-faint);">{{ note.created_at|date:"Y-m-d H:i" }}</small>
+                            </div>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="mb-0" style="color: var(--text-muted);">لا توجد إشعارات مرتبطة بهذه الشكوى حتى الآن.</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+    <!-- بطاقة المعلومات -->
+    <div class="col-lg-4">
+        <div class="card-custom">
+            <div class="card-head"><h5>معلومات الشكوى</h5></div>
+            <div class="card-body-custom">
+
+                <div class="info-row">
+                    <span class="info-label">رقم الشكوى</span>
+                    <span class="info-value">#{{ complaint.id }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">التصنيف الآلي</span>
+                    <span class="info-value">{{ complaint.category|default:"غير محدد" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">الأولوية</span>
+                    <span class="info-value">{{ complaint.get_priority_display|default:"غير محدد" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">الحالة</span>
+                    <span class="info-value">{{ complaint.get_status_display|default:"غير محدد" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">نوع الشكوى</span>
+                    <span class="info-value">{% if complaint.is_anonymous %}مجهولة الهوية{% else %}معروفة الهوية{% endif %}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">تاريخ التقديم</span>
+                    <span class="info-value">{{ complaint.created_at|date:"Y-m-d H:i" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">آخر تحديث</span>
+                    <span class="info-value">{{ complaint.updated_at|date:"Y-m-d H:i" }}</span>
+                </div>
+
+                <div class="d-grid gap-2 mt-3">
+                    {% if request.user.is_superuser or request.user.role == 'admin' %}
+                        <a href="{% url 'admin:complaints_complaint_change' complaint.id %}" class="btn btn-primary-custom">
+                            إدارة الشكوى (تحديث الحالة)
+                        </a>
+                        <a href="{% url 'admin:complaints_complaint_changelist' %}" class="btn btn-outline-custom">
+                            العودة إلى قائمة الشكاوى
+                        </a>
+                    {% else %}
+                        <a href="{% url 'my_complaints' %}" class="btn btn-outline-custom">
+                            العودة إلى لوحة الموظف
+                        </a>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

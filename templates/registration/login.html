@@ -3,9 +3,9 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>تسجيل الدخول</title>
+    <title>تسجيل الدخول | نظام إدارة الشكاوى الذكي</title>
 
     <link rel="stylesheet"
           href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css">
@@ -13,188 +13,221 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
 
+    <link rel="stylesheet" href="{% static 'css/app.css' %}?v=2">
+
     <style>
-        :root {
-            --primary: #5BAE88;
-            --primary-hover: #468F6D;
-            --primary-light: #E7F3EC;
-            --background: #F1F7F3;
-            --border: #E3EEE8;
-            --text-dark: #223A32;
-            --text-muted: #6E827B;
-        }
-
-        * {
-            font-family: 'Cairo', sans-serif;
-            box-sizing: border-box;
-        }
-
-        body {
-            background: linear-gradient(160deg, #E9F5EE 0%, #F1F7F3 55%);
+        .login-page {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px;
-            margin: 0;
+            padding: 24px;
+            background:
+                radial-gradient(1100px 420px at 100% 0%, #E7ECF5 0%, rgba(231, 236, 245, 0) 60%),
+                var(--background);
         }
 
         .login-card {
             width: 100%;
-            max-width: 430px;
-            background: #FFFFFF;
+            max-width: 940px;
+            display: flex;
+            background-color: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 38px 34px;
-            box-shadow: 0 18px 45px rgba(46, 91, 74, 0.1);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-lg);
         }
 
-        .login-icon {
-            width: 66px;
-            height: 66px;
-            background: var(--primary);
+        /* لوحة الهوية الكحلية */
+        .login-visual {
+            flex: 0 0 42%;
+            position: relative;
+            overflow: hidden;
+            padding: 34px 30px;
             color: #FFFFFF;
-            border-radius: 20px;
+            background: linear-gradient(160deg, #213358 0%, #16243F 55%, #0F1B30 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .login-visual::after {
+            content: "";
+            position: absolute;
+            inset-inline-end: -90px;
+            bottom: -90px;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            box-shadow:
+                0 0 0 40px rgba(255, 255, 255, 0.04),
+                0 0 0 90px rgba(255, 255, 255, 0.03);
+            pointer-events: none;
+        }
+
+        .login-visual .visual-brand {
             display: flex;
             align-items: center;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-visual .visual-brand .brand-title {
+            display: block;
+            font-weight: 800;
+            font-size: 1rem;
+            color: #FFFFFF;
+        }
+
+        .login-visual .visual-brand .brand-sub {
+            display: block;
+            font-size: 0.72rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .login-visual .visual-body {
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-visual .visual-body h2 {
+            color: #E6C078;
+            font-weight: 800;
+            font-size: 1.6rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .login-visual .visual-body p {
+            color: rgba(255, 255, 255, 0.78);
+            font-size: 0.92rem;
+            margin: 0;
+        }
+
+        /* لوحة النموذج */
+        .login-form-panel {
+            flex: 1;
+            padding: 40px 38px;
+            display: flex;
+            flex-direction: column;
             justify-content: center;
-            font-size: 30px;
-            font-weight: 800;
-            margin: 0 auto 18px;
-            box-shadow: 0 10px 22px rgba(91, 174, 136, 0.35);
         }
 
-        .login-title {
-            color: var(--text-dark);
-            font-weight: 800;
-            text-align: center;
-            margin-bottom: 8px;
+        .login-logo-svg {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
         }
 
-        .login-description {
-            color: var(--text-muted);
-            text-align: center;
-            font-size: 14px;
-            margin-bottom: 28px;
-        }
+        @media (max-width: 767.98px) {
+            .login-visual {
+                display: none;
+            }
 
-        .form-label {
-            color: var(--text-dark);
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .form-control {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-            margin-bottom: 18px;
-            background: #FFFFFF;
-            font-family: 'Cairo', sans-serif;
-            color: var(--text-dark);
-        }
-
-        .form-control:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 0 4px rgba(91, 174, 136, 0.14);
-        }
-
-        .login-btn {
-            background: var(--primary);
-            color: #FFFFFF;
-            border: none;
-            border-radius: 30px;
-            padding: 13px;
-            font-weight: 700;
-            width: 100%;
-            margin-top: 6px;
-            transition: 0.2s;
-        }
-
-        .login-btn:hover {
-            background: var(--primary-hover);
-            color: #FFFFFF;
-            box-shadow: 0 10px 22px rgba(91, 174, 136, 0.3);
-        }
-
-        .login-footer {
-            text-align: center;
-            color: #A3B5AE;
-            font-size: 12px;
-            margin-top: 25px;
-        }
-
-        .error-message {
-            background: #FCE7E6;
-            color: #B42318;
-            border: 1px solid #F6D2D0;
-            border-radius: 12px;
-            padding: 11px 14px;
-            font-size: 13px;
-            margin-bottom: 18px;
+            .login-form-panel {
+                padding: 30px 22px;
+            }
         }
     </style>
 </head>
 
 <body>
+<div class="login-page">
+    <div class="login-card">
 
-<div class="login-card">
+        <!-- لوحة الهوية -->
+        <div class="login-visual">
+            <div class="visual-brand">
+                {% include 'partials/logo.html' with logo_class='brand-logo brand-logo-sm' %}
+                <span>
+                    <span class="brand-title">نظام إدارة الشكاوى الذكي</span>
+                </span>
+            </div>
 
-    <div class="login-icon">
-        ش
+            <div class="visual-body">
+                <h2>صوتك مسموع،<br>وهويتك محمية</h2>
+                <p>
+                    نظام ذكي لإدارة الشكاوى يضمن السرية والعدالة التنظيمية،
+                    ويساعدك في متابعة شكاواك ومعالجتها بسهولة.
+                </p>
+            </div>
+        </div>
+
+        <!-- لوحة تسجيل الدخول -->
+        <div class="login-form-panel">
+
+            {% include 'partials/logo.html' with logo_class='brand-logo login-logo-svg' %}
+
+            <h3 class="text-center fw-bold mb-1" style="color: var(--primary);">تسجيل الدخول</h3>
+            <p class="text-center mb-4" style="color: var(--text-muted); font-size: 0.9rem;">
+                {% if portal == 'manager' %}
+                    بوابة المدير — متابعة الشكاوى والتقارير
+                {% elif portal == 'employee' %}
+                    بوابة الموظف — تقديم ومتابعة الشكاوى
+                {% else %}
+                    نظام ذكي لإدارة شكاوى الموظفين
+                {% endif %}
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+
+                {% for error in form.non_field_errors %}
+                <div class="alert-custom alert-danger-custom mb-3">
+                    <span class="alert-symbol">✕</span>
+                    <span>{{ error }}</span>
+                </div>
+                {% endfor %}
+
+                {% if form.errors and not form.non_field_errors %}
+                <div class="alert-custom alert-danger-custom mb-3">
+                    <span class="alert-symbol">✕</span>
+                    <span>اسم المستخدم أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.</span>
+                </div>
+                {% endif %}
+
+                {% if next %}
+                    <input type="hidden" name="next" value="{{ next }}">
+                {% endif %}
+
+                <div class="mb-3">
+                    <label class="form-label" for="id_username">اسم المستخدم</label>
+                    <input type="text"
+                           name="username"
+                           id="id_username"
+                           class="form-control"
+                           placeholder="أدخل اسم المستخدم"
+                           value="{{ form.username.value|default:'' }}"
+                           autocomplete="username"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="id_password">كلمة المرور</label>
+                    <input type="password"
+                           name="password"
+                           id="id_password"
+                           class="form-control"
+                           placeholder="أدخل كلمة المرور"
+                           autocomplete="current-password"
+                           required>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 mt-2">
+                    دخول
+                </button>
+
+            </form>
+
+            <div class="text-center mt-4" style="color: var(--text-faint); font-size: 0.78rem;">
+                <a href="{% url 'home' %}" style="color: var(--text-muted);">← العودة إلى الصفحة الرئيسية</a>
+            </div>
+
+        </div>
+
     </div>
-
-    <h3 class="login-title">تسجيل الدخول</h3>
-
-    <p class="login-description">
-        نظام ذكي لإدارة شكاوى الموظفين والعملاء
-    </p>
-
-    <form method="post">
-        {% csrf_token %}
-
-        {% if form.errors %}
-        <div class="error-message">
-            اسم المستخدم أو كلمة المرور غير صحيحة.
-            يرجى المحاولة مرة أخرى.
-        </div>
-        {% endif %}
-
-        {% if next %}
-            <input type="hidden" name="next" value="{{ next }}">
-        {% endif %}
-
-        <div class="mb-3">
-            <label class="form-label">اسم المستخدم</label>
-            <input type="text"
-                   name="username"
-                   class="form-control"
-                   placeholder="أدخل اسم المستخدم"
-                   value="{{ form.username.value|default:'' }}"
-                   autocomplete="username"
-                   required>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">كلمة المرور</label>
-            <input type="password"
-                   name="password"
-                   class="form-control"
-                   placeholder="أدخل كلمة المرور"
-                   autocomplete="current-password"
-                   required>
-        </div>
-
-        <button type="submit" class="login-btn">
-            دخول
-        </button>
-
-    </form>
-
-    <div class="login-footer">
-        نظام إدارة الشكاوى © 2026
-    </div>
-
 </div>
-
 </body>
 </html>

@@ -1,18 +1,20 @@
+"""
+classifier.py — التصنيف الآلي وتحديد الأولوية.
+
+الاستراتيجية: الكلمات المفتاحية أولاً، ثم النموذج المدرّب (تعلّم آلي) كسند
+احتياطي عند عدم وجود تطابق مفتاحي. تُطبَّع النصوص والكلمات بنفس الدالة
+قبل المقارنة.
+"""
 import os
 import re
+
 import joblib
 from django.conf import settings
 
-_model_path = os.path.join(settings.BASE_DIR, 'complaints', 'ml_model.pkl')
-try:
-    ml_model = joblib.load(_model_path)
-except Exception as e:
-    ml_model = None
-    print(f"[classifier] تعذر تحميل النموذج: {e}")
-
 
 def normalize(text):
-    text = re.sub(r'[\u064B-\u0652\u0640]', '', text or '')  # تشكيل وتطويل
+    """إزالة التشكيل والتطويل وتوحيد الهمزات والياء والتاء المربوطة."""
+    text = re.sub(r'[ً-ْـ]', '', (text or '').lower())
     text = re.sub('[إأآ]', 'ا', text)
     return text.replace('ى', 'ي').replace('ة', 'ه')
 
@@ -21,53 +23,77 @@ def _norm_list(words):
     return [normalize(w) for w in words]
 
 
-CATEGORY_KEYWORDS = {
-    "إجازات": _norm_list(["اجاز", "مرض", "مريض", "مستشفى", "تعب", "غياب"]),
-    "رواتب": _norm_list(["راتب", "رواتب", "مكافأ", "خصم", "علاوة", "حوافز", "اجور"]),
-    "بيئة عمل": _norm_list(["تكييف", "مكيف", "مكتب", "بيئة", "كرسي", "اضاءة", "نظافة", "حرارة", "ضوضاء"]),
-    "إدارة": _norm_list(["مدير", "ادارة", "رئيس", "مشرف", "ظلم", "تمييز", "تحرش"]),
-    "تقنية": _norm_list(["جهاز", "حاسوب", "كمبيوتر", "انترنت", "شبكة", "برنامج", "طابعة", "تقنية"]),
-}
+# الترتيب مهم: أول فئة تتطابق تُرجَع.
+CATEGORY_KEYWORDS = [
+    ("السلامة والصحة المهنية", _norm_list(
+        ['سلامة', 'حريق', 'طفاية', 'كهرباء', 'أسلاك', 'تسرب', 'إصابة', 'كمامة', 'تهوية'])),
+    ("العمليات والإنتاج", _norm_list(
+        ['صمغ', 'غربال', 'ماكينة', 'تعبئة', 'ميزان', 'مخزن', 'إنتاج', 'تصدير', 'خط الإنتاج'])),
+    ("الرواتب والمستحقات", _norm_list(
+        ['راتب', 'رواتب', 'بدل', 'سلفة', 'مستحقات', 'مكافأة', 'خصم', 'علاوة', 'حوافز', 'أجور'])),
+    ("الموارد البشرية والإجازات", _norm_list(
+        ['إجازة', 'اجازه', 'مرض', 'مريض', 'مستشفى', 'غياب', 'ترقية', 'تدريب', 'دورة', 'تثبيت', 'ساعات', 'دوام'])),
+    ("الإدارة والتعامل", _norm_list(
+        ['مدير', 'مشرف', 'إدارة', 'رئيس', 'معاملة', 'محاباة', 'ظلم', 'تمييز', 'تحرش'])),
+    ("بيئة العمل", _norm_list(
+        ['تكييف', 'مكيف', 'مكتب', 'بيئة', 'كرسي', 'إضاءة', 'نظافة', 'حرارة', 'ضوضاء'])),
+    ("الدعم التقني", _norm_list(
+        ['جهاز', 'حاسوب', 'كمبيوتر', 'انترنت', 'شبكة', 'برنامج', 'طابعة', 'تقنية'])),
+]
+DEFAULT_CATEGORY = "غير مصنف"
 
-HIGH_WORDS = _norm_list(["عاجل", "طارئ", "طارىء", "فوري", "خطر", "خطير",
-                         "تحرش", "تهديد", "اعتداء", "اصابة", "ظلم", "تمييز"])
-LOW_WORDS = _norm_list(["اقتراح", "ملاحظة", "تحسين", "استفسار"])
+HIGH_WORDS = _norm_list(['حريق', 'تسرب', 'مكشوفة', 'إصابة', 'خطر', 'خطير', 'توقف', 'تلف',
+                         'طارئ', 'عاجل', 'فوري', 'انفجار', 'تحرش', 'تهديد', 'اعتداء', 'ظلم', 'تمييز'])
+MEDIUM_WORDS = _norm_list(['تأخر', 'رفض', 'خصم', 'شكوى', 'عطل'])
+LOW_WORDS = _norm_list(['اقتراح', 'ملاحظة', 'تحسين', 'استفسار'])
+
+
+# ---------- النموذج المدرّب (تعلّم آلي) ----------
+# يُحمَّل مرة واحدة فقط ويُخزَّن في الذاكرة لتجنّب إعادة تحميله مع كل طلب.
+_MODEL = None
+_MODEL_LOAD_ATTEMPTED = False
+
+
+def _get_model():
+    """تحميل النموذج المدرّب (ml_model.pkl) بشكل كسول مع رجوع آمن عند الفشل."""
+    global _MODEL, _MODEL_LOAD_ATTEMPTED
+    if not _MODEL_LOAD_ATTEMPTED:
+        _MODEL_LOAD_ATTEMPTED = True
+        try:
+            model_path = os.path.join(settings.BASE_DIR, 'complaints', 'ml_model.pkl')
+            _MODEL = joblib.load(model_path)
+        except Exception:
+            _MODEL = None
+    return _MODEL
 
 
 def classify_complaint(text):
-    text = text.lower()
-    
-    # 1. العمليات والإنتاج
-    if any(w in text for w in ['صمغ', 'غربال', 'ماكينة', 'تعبئة', 'ميزان', 'مخزن', 'إنتاج', 'تصدير', 'خط']):
-        return "العمليات والإنتاج"
-    
-    # 2. السلامة والصحة المهنية
-    elif any(w in text for w in ['سلامة', 'حريق', 'طفاية', 'كهرباء', 'أسلاك', 'تسرب', 'إصابة', 'كمامة', 'تهوية']):
-        return "السلامة والصحة المهنية"
-    
-    # 3. الرواتب والمستحقات
-    elif any(w in text for w in ['راتب', 'بدل', 'سلفة', 'مستحقات', 'مكافأة', 'خصم']):
-        return "الرواتب والمستحقات"
-    
-    # 4. الموارد البشرية والإجازات
-    elif any(w in text for w in ['إجازة', 'ترقية', 'تدريب', 'دورة', 'تثبيت', 'ساعات', 'دوام']):
-        return "الموارد البشرية والإجازات"
-    
-    # 5. الإدارة والتعامل
-    elif any(w in text for w in ['مدير', 'مشرف', 'إدارة', 'معاملة', 'رسائل', 'محاباة']):
-        return "الإدارة والتعامل"
-        
-    else:
-        return "غير مصنف"
+    """يرجع التصنيف: الكلمات المفتاحية أولاً، ثم النموذج المدرّب عند عدم المطابقة."""
+    normalized = normalize(text)
+
+    # 1) المطابقة بالكلمات المفتاحية (السلوك الأصلي)
+    for category, words in CATEGORY_KEYWORDS:
+        if any(w in normalized for w in words):
+            return category
+
+    # 2) لا يوجد تطابق مفتاحي → الاستعانة بالنموذج المدرّب
+    model = _get_model()
+    if model is not None:
+        try:
+            prediction = model.predict([text])[0]
+            return str(prediction)
+        except Exception:
+            pass
+
+    # 3) في حال عدم توفّر النموذج أو فشل تنبّؤه
+    return DEFAULT_CATEGORY
+
 
 def detect_priority(text):
-    text = text.lower()
-    # كلمات تدل على خطر داهم أو توقف تام للإنتاج
-    danger_words = ['حريق', 'تسرب', 'مكشوفة', 'إصابة', 'خطر', 'توقف', 'تلف', 'طارئ', 'انفجار']
-    
-    if any(w in text for w in danger_words):
+    """يرجع 'high' أو 'medium' أو 'low' (الافتراضي medium مطابقاً للنموذج)."""
+    text = normalize(text)
+    if any(w in text for w in HIGH_WORDS):
         return "high"
-    elif any(w in text for w in ['تأخر', 'رفض', 'خصم', 'شكوى']):
-        return "medium"
-    else:
+    if any(w in text for w in LOW_WORDS):
         return "low"
+    return "medium"
