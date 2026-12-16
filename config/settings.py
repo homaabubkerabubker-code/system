@@ -46,7 +46,10 @@ SECRET_KEY = os.environ.get('SECRET_KEY', '')
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DEBUG', 'False').strip().lower() in ('1', 'true', 'yes', 'on')
 
-ALLOWED_HOSTS = []
+# في الإنتاج: المضيفون المسموحون يُقرأون من .env (مفصولة بفواصل).
+ALLOWED_HOSTS = [
+    host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip()
+]
 
 
 # Application definition
@@ -142,6 +145,9 @@ STATIC_URL = 'static/'
 STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
+
+# مجلد تجميع الملفات الثابتة للإنتاج (يُملأ بأمر collectstatic).
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Email
