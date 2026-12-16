@@ -13,7 +13,7 @@ class Complaint(models.Model):
         ('pending', 'قيد الانتظار'),
         ('in_progress', 'قيد المعالجة'),
         ('resolved', 'تم الحل'),
-    
+
     )
 
     PRIORITY_CHOICES = (
@@ -33,6 +33,9 @@ class Complaint(models.Model):
     category = models.CharField(max_length=100, blank=True, null=True, verbose_name="التصنيف الآلي")
     priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium', verbose_name="الأولوية")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name="الحالة")
+
+    # جديد: هل اطّلع المدير على الشكوى؟ (يُستخدم لتنبيه "شكوى جديدة" فقط)
+    is_seen = models.BooleanField(default=False, verbose_name="اطّلع عليها المدير")
 
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاريخ التقديم")
     updated_at = models.DateTimeField(auto_now=True, verbose_name="آخر تحديث")
@@ -69,8 +72,8 @@ class Survey(models.Model):
 
     # ✅ التعديل هنا: ForeignKey يسمح للمستخدم بتعبئة الاستبيان أكثر من مرة
     user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE, 
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
         verbose_name="الموظف",
         related_name="system_surveys" # استخدمنا الجمع لأنه قد يكون هناك أكثر من استبيان
     )

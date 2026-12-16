@@ -1,6 +1,6 @@
 import csv
 
-from django import forms
+from django import forms                
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count
 from django.http import HttpResponse
@@ -100,20 +100,16 @@ def dashboard(request):
         return redirect('my_complaints')
 
     # ---------------- إعدادات الإشعارات ----------------
-    # يمكنك تغيير عدد الأيام هنا بسهولة
+    # التنبيه الوحيد: وصول شكوى جديدة لم يطّلع عليها المدير بعد.
+    # يختفي التنبيه تلقائيًا عند فتح المدير لقائمة الشكاوى أو لتفاصيل الشكوى.
     DAYS_TO_WARN = 7
-    warning_date = timezone.now() - timedelta(days=DAYS_TO_WARN)
 
-    # 1. الشكاوى الجديدة
-    new_complaints_count = Complaint.objects.filter(status='pending').count()
-    
-    # 2. الشكاوى المتأخرة
-    delayed_complaints_qs = Complaint.objects.filter(
-        status__in=['pending', 'in_progress'],
-        created_at__lte=warning_date
-    )
-    delayed_complaints_count = delayed_complaints_qs.count()
-    delayed_complaints = delayed_complaints_qs.order_by('created_at')[:5]
+    # 1. الشكاوى الجديدة (غير المطّلع عليها)
+    new_complaints_count = Complaint.objects.filter(is_seen=False).count()
+
+    # 2. تم إيقاف تنبيه الشكاوى المتأخرة (تبقى المتغيرات فارغة حتى لا يتأثر القالب)
+    delayed_complaints_count = 0
+    delayed_complaints = []
     # ---------------------------------------------------
 
     # جلب إحصائيات الأقسام
@@ -122,7 +118,7 @@ def dashboard(request):
         .annotate(total=Count('id'))
         .order_by('-total')
     )
-    
+
     # تحويل إحصائيات الأقسام إلى قاموس
     categories_dict = {item['category']: item['total'] for item in top_categories}
 
@@ -135,7 +131,7 @@ def dashboard(request):
         'total_surveys': Survey.objects.count(),
         'top_categories': top_categories,
         'categories_dict': categories_dict,
-        
+
         # تمرير بيانات الإشعارات الجديدة
         'new_complaints_count': new_complaints_count,
         'delayed_complaints_count': delayed_complaints_count,
@@ -147,21 +143,26 @@ def dashboard(request):
 def complaint_list(request):
     if not is_admin(request.user):
         return redirect('my_complaints')
-        
+
     complaints = Complaint.objects.all().order_by('-created_at')
-    
+
     # قراءة القيم من الرابط
     status = request.GET.get('status')
     category = request.GET.get('category')
-    
+
     # تطبيق الفلترة حسب الحالة
     if status:
         complaints = complaints.filter(status=status)
-        
+
     # تطبيق الفلترة حسب القسم
     if category:
         complaints = complaints.filter(category=category)
-        
+
+    # تعليم الشكاوى المعروضة كمطّلع عليها (يُخفي تنبيه "شكوى جديدة")
+    Complaint.objects.filter(
+        pk__in=complaints.filter(is_seen=False).values('pk')
+    ).update(is_seen=True)
+
     return render(request, 'complaints/complaint_list.html', {
         'complaints': complaints
     })
@@ -279,6 +280,10 @@ def complaint_detail(request, pk):
 
     if not admin_user and complaint.user_id != request.user.id:
         raise Http404("غير مصرّح بالوصول إلى هذه الشكوى")
+
+    # فتح المدير للشكوى = اطّلاع عليها (يُخفي تنبيه "شكوى جديدة")
+    if admin_user and not complaint.is_seen:
+        Complaint.objects.filter(pk=complaint.pk).update(is_seen=True)
 
     user_can_view_content = admin_user or not complaint.is_anonymous
 

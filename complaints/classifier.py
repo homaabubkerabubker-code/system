@@ -80,7 +80,7 @@ def classify_complaint(text):
     model = _get_model()
     if model is not None:
         try:
-            prediction = model.predict([text])[0]
+            prediction = model.predict([normalize(text)])[0]
             return str(prediction)
         except Exception:
             pass
