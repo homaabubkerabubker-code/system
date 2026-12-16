@@ -25,7 +25,7 @@
         <div class="fw-bold mb-1">لديك تنبيهات جديدة!</div>
         <ul class="mb-0 ps-3">
             {% if new_complaints_count > 0 %}
-                <li>يوجد <strong>{{ new_complaints_count }}</strong> شكوى جديدة (قيد الانتظار) بحاجة إلى مراجعة.</li>
+                <li>يوجد <strong>{{ new_complaints_count }}</strong> شكوى جديدة بحاجة إلى مراجعة.</li>
             {% endif %}
             {% if delayed_complaints_count > 0 %}
                 <li>تحذير: يوجد <strong>{{ delayed_complaints_count }}</strong> شكوى مضى عليها أكثر من {{ days_to_warn }} أيام ولم يتم حلها بعد.</li>
