@@ -285,7 +285,9 @@ def complaint_detail(request, pk):
     if admin_user and not complaint.is_seen:
         Complaint.objects.filter(pk=complaint.pk).update(is_seen=True)
 
-    user_can_view_content = admin_user or not complaint.is_anonymous
+    # نص الشكوى المجهولة لا يُعرض في لوحة التحكم حفاظاً على السرية.
+    # يبقى متاحاً للمدير من لوحة الإدارة (/admin/) عبر كلمة المرور فقط.
+    user_can_view_content = not complaint.is_anonymous
 
     related = Notification.objects.filter(complaint=complaint)
     if not admin_user:

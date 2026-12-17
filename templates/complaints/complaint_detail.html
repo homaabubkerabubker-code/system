@@ -41,7 +41,7 @@
             <div class="card-body-custom">
                 {% if complaint.is_anonymous and not user_can_view_content %}
                     <div class="locked-note">
-                        🔒 نص هذه الشكوى مشفّر، ولا يُعرض إلا للمدير المصرّح له وفق آلية الصلاحيات المعتمدة.
+                        🔒 هذه شكوى مجهولة الهوية، ونصّها مخفي في لوحة التحكم حفاظاً على السرية. لعرضه يستخدم المدير المصرّح صفحة الشكوى في لوحة الإدارة مع كلمة المرور.
                     </div>
                 {% else %}
                     <div class="complaint-text">{{ complaint.decrypted_content|default:"غير متوفر" }}</div>
@@ -95,6 +95,10 @@
                 <div class="info-row">
                     <span class="info-label">نوع الشكوى</span>
                     <span class="info-value">{% if complaint.is_anonymous %}مجهولة الهوية{% else %}معروفة الهوية{% endif %}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">مقدم الشكوى</span>
+                    <span class="info-value">{% if complaint.is_anonymous %}🔒 مجهول الهوية{% else %}{{ complaint.user.username|default:"—" }}{% endif %}</span>
                 </div>
                 <div class="info-row">
                     <span class="info-label">تاريخ التقديم</span>
