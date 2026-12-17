@@ -49,6 +49,7 @@
             </div>
         </div>
 
+        {% if not request.user.is_superuser and request.user.role != 'admin' %}
         <div class="card-custom">
             <div class="card-head"><h5>سجل الإشعارات والردود</h5></div>
             <div class="card-body-custom">
@@ -67,6 +68,7 @@
                 {% endif %}
             </div>
         </div>
+        {% endif %}
 
     </div>
 
